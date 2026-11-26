@@ -1,0 +1,39 @@
+<section class="panel staff-panel staff-stack" data-motion-reveal>
+    <div class="staff-between">
+        <span class="staff-ticket staff-ticket-label">{{ $selected->ticket }}</span>
+        @include('staff.partials.status', ['value' => $selected->status])
+    </div>
+    @if ($primaryDetail ?? false)
+        <h1>{{ $selected->title }}</h1>
+    @else
+        <h2>{{ $selected->title }}</h2>
+    @endif
+    <dl class="staff-definitions">
+        <div><dt>Kategori</dt><dd>{{ \App\Models\Report::CATEGORIES[$selected->category] ?? $selected->category }}</dd></div>
+        <div><dt>Pelapor</dt><dd>{{ $selected->user?->name ?? 'Akun dihapus' }}</dd></div>
+        <div>
+            <dt><x-ui-icon name="pin" /> Lokasi kejadian</dt>
+            <dd>{{ $selected->location }}</dd>
+        </div>
+        <div>
+            <dt><x-ui-icon name="calendar" /> Tanggal laporan</dt>
+            <dd><time datetime="{{ $selected->created_at->toAtomString() }}">{{ $selected->created_at->locale('id')->translatedFormat('d M Y, H:i') }}</time></dd>
+        </div>
+        @if ($selected->officer)
+            <div><dt>Petugas</dt><dd>{{ $selected->officer->name }}</dd></div>
+        @endif
+    </dl>
+    <div class="staff-report-brief">
+        <h3>Deskripsi Pengaduan</h3>
+        <p class="staff-preserve">{{ $selected->description }}</p>
+    </div>
+    @if ($selected->attachment_path)
+        @include('staff.partials.attachment-preview', [
+            'photoUrl' => route('reports.attachment', $selected),
+            'photoLabel' => 'Buka foto bukti pengaduan',
+        ])
+    @endif
+    @if ($staff->role === 'kades' || ($staff->role === 'admin' && $selected->status === 'menunggu_verifikasi'))
+        @include('staff.partials.history', ['inside' => true])
+    @endif
+</section>

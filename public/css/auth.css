@@ -1,0 +1,21 @@
+.auth-pane {
+    background: radial-gradient(ellipse at 80% 0, rgb(209 250 229 / .67), transparent 46%), #f1f5f9;
+}
+
+.auth-card.form-panel {
+    gap: 0;
+    padding: 0;
+}
+
+.auth-card .auth-heading {
+    text-align: left;
+}
+
+.auth-card .auth-heading > p:last-child {
+    color: #475569;
+}
+
+.auth-fields {
+    display: grid;
+    gap: 1rem;
+}

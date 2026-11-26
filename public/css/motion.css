@@ -1,0 +1,81 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    ::view-transition { pointer-events: none; }
+    ::view-transition-group(root) { animation-duration: 320ms; }
+    ::view-transition-old(root) { animation: 170ms ease-out both page-exit; }
+    ::view-transition-new(root) { animation: 290ms cubic-bezier(.2, .7, .25, 1) both page-enter; }
+
+    .site-header { transition: box-shadow 200ms ease; }
+    .header-menu-icon::before,
+    .header-menu-icon::after,
+    .header-account-chevron { transition: transform 200ms ease; }
+
+    .motion-reveal:not(.aos-animate, .motion-visible, :focus-within) { opacity: 0; }
+    .motion-reveal:is(.aos-animate, .motion-visible) {
+        animation: fade-up-enter 540ms cubic-bezier(.2, .7, .25, 1) var(--reveal-delay, 0ms) backwards;
+    }
+    .motion-reveal:focus-within {
+        opacity: 1 !important;
+        translate: none !important;
+        pointer-events: auto !important;
+    }
+}
+
+/* AOS handles when to reveal. Individual translate keeps its entrance separate from the 3D tilt. */
+html .motion-reveal[data-aos="fade-up"].aos-init { transform: none; }
+html .motion-reveal[data-aos="fade-up"].aos-init:is(.aos-animate, .motion-visible, :focus-within) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@keyframes page-exit {
+    to { opacity: 0; translate: 0 -5px; }
+}
+
+@keyframes page-enter {
+    from { opacity: 0; translate: 0 8px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes fade-up-enter {
+    from { opacity: 0; translate: 0 16px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.btn, .header-account-trigger, .site-nav a, .glass-label, .stat-icon,
+        .stat-card, .kpi-card, .report-card, .staff-list-card, .panel) {
+        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out,
+            color 180ms ease, background-color 180ms ease, border-color 200ms ease-out;
+    }
+
+    :is(.btn:not(:disabled), .header-account-trigger, .site-nav a, .glass-label):hover {
+        translate: 0 -2px;
+        scale: 1.025;
+        box-shadow: 0 5px 16px rgb(6 40 34 / .18);
+    }
+    .btn:not(:disabled):active { translate: 0 0; scale: .98; }
+
+    :is(.kpi-card, .report-card, .staff-list-card, .panel:not(.form-panel, :has(form, table))):hover {
+        translate: 0 -2px;
+        box-shadow: 0 6px 16px rgb(15 23 42 / .09);
+        border-color: #6ee7b7;
+    }
+    .form-panel:hover {
+        border-color: #a7f3d0;
+        box-shadow: 0 5px 14px rgb(15 23 42 / .08);
+    }
+    .stat-card:hover .stat-icon { scale: 1.06; }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+    html .motion-reveal[data-aos="fade-up"] {
+        animation: none;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+        translate: none;
+        transition: none;
+    }
+}

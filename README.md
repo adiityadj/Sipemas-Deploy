@@ -1,0 +1,70 @@
+# SIPEMAS Bojongsoang
+
+Portal pengaduan masyarakat Desa Bojongsoang. Proyek ini menggunakan Laravel 12, Blade, dan SQLite untuk pengembangan lokal.
+
+## Menjalankan di Windows
+
+Gunakan PHP 8.2 atau lebih baru, Composer, dan ekstensi PHP PDO SQLite, Fileinfo, serta GD untuk pengujian foto. Jalankan dari folder proyek dengan PowerShell.
+
+~~~powershell
+cd 'D:\CAPSTONE PADIL\sipemas'
+composer install
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+    php artisan key:generate
+}
+if (-not (Test-Path database/database.sqlite)) {
+    New-Item -ItemType File database/database.sqlite
+}
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+~~~
+
+Buka [SIPEMAS lokal](http://127.0.0.1:8000). Jika proyek ini sudah diinisialisasi, cukup jalankan perintah terakhir.
+
+## Akun dan alur pengaduan
+
+Semua akun masuk dengan email dan kata sandi. Aplikasi membuka halaman sesuai peran yang sudah ditetapkan pada akun.
+
+- Setiap akun baru dari halaman **Daftar** mulai sebagai **Warga**. Warga bisa membuat dan melengkapi laporan pada nomor tiket yang sama.
+- **Admin Desa** mengelola laporan dan menetapkan peran Warga, Petugas Penanganan, serta Kepala Desa melalui **Kelola Peran**.
+- **Petugas Penanganan** menerima tugas, memperbarui progres, dan mengirim foto hasil penanganan. Tugas aktif kembali ke antrean admin apabila peran petugas berubah.
+- **Kepala Desa** melihat rekap bulanan dan memberi arahan kepada admin serta petugas terkait.
+- **Super Admin** dapat menetapkan semua peran melalui **Kelola Peran → Ubah Role**, misalnya mengubah Warga menjadi Petugas Penanganan. Perubahan peran atau penghapusan akun harus menyisakan satu Super Admin. Pengaduan dan riwayatnya tetap tersimpan saat akun dihapus.
+
+Akun **Warga** dapat memilih nama akun di header lalu membuka **Profil Saya** untuk mengubah nama, email, kontak, dan kata sandi. Penggantian email atau kata sandi meminta kata sandi saat ini.
+
+Buat akun Super Admin pertama dari terminal proyek.
+
+~~~powershell
+php artisan sipemas:buat-super-admin
+~~~
+
+Untuk memberi email ke akun lama, gunakan ID yang ditampilkan di **Kelola Peran** dan masukkan alamat email pemilik akun saat diminta. Pemilik akun kemudian bisa masuk dengan kata sandi sebelumnya.
+
+~~~powershell
+php artisan sipemas:tetapkan-email ID_AKUN
+~~~
+
+Halaman **Lacak Tiket** menampilkan nomor tiket, status, dan waktu pembaruan. Detail dan foto tersedia bagi pemilik pengaduan dan perangkat desa yang berwenang. Foto disimpan di dalam direktori privat aplikasi. Pertahankan dan cadangkan kunci aplikasi bersama data karena aplikasi menggunakannya untuk mengenkripsi kontak warga.
+
+## Logo dan foto beranda
+
+Atur nama file di [config/sipemas.php](config/sipemas.php). Lokasinya relatif terhadap folder `public`.
+
+| Aset | Lokasi bawaan | Kunci konfigurasi |
+| --- | --- | --- |
+| Foto latar beranda | `public/images/beranda.jpg` | `cover` |
+| Logo header dan ikon tab | `public/images/logo-sipemas.png` | `logo` |
+
+Simpan gambar di lokasi bawaan atau ubah nilai konfigurasi agar sesuai dengan nama dan ekstensi file. Jika konfigurasi Laravel di-cache, jalankan `php artisan config:clear` setelah mengubah nama file di konfigurasi.
+
+Beranda memakai gradasi hijau saat file foto tidak tersedia. File logo dari kode diprioritaskan saat tersedia. Jika file itu belum ada, SIPEMAS memakai logo yang tersimpan di **Tampilan Situs** atau ikon bawaan.
+
+## Pengujian
+
+~~~powershell
+php artisan test
+~~~
+
+Pengujian alur pengaduan memakai SQLite dalam memori, akun fiktif, dan penyimpanan foto sementara.

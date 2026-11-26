@@ -1,0 +1,88 @@
+.accounts-heading {
+    display: grid;
+    gap: .3rem;
+}
+
+.accounts-heading h1 {
+    font-size: clamp(1.65rem, 4vw, 2.35rem);
+    line-height: 1.18;
+    letter-spacing: -.025em;
+}
+
+.accounts-heading p {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.accounts-table-panel,
+.account-action {
+    min-width: 0;
+}
+
+.accounts-table-panel .staff-table :is(th, td) {
+    padding-inline: clamp(.8rem, 2.3vw, 1.6rem);
+}
+
+.accounts-table-panel .staff-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.accounts-table-panel .staff-table .cluster {
+    gap: .45rem;
+}
+
+.accounts-table-panel .staff-table .btn {
+    min-width: max-content;
+}
+
+.accounts-search {
+    gap: .45rem;
+}
+
+.accounts-search > div {
+    flex: 1 1 11rem;
+}
+
+.accounts-search .btn svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.account-action-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.account-summary {
+    overflow-wrap: anywhere;
+}
+
+.account-summary-icon {
+    display: grid;
+    place-items: center;
+    width: 2.7rem;
+    height: 2.7rem;
+    border-radius: .85rem;
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.account-summary-icon svg {
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.account-summary dt {
+    margin-bottom: .4rem;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+    .account-action-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
