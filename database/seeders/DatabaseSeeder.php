@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -11,6 +13,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Administrators are assigned through Kelola Peran after registration.
+        $accounts = [
+            'superadmin@sipemas.id' => ['Super Admin', 'super_admin'],
+            'admin@sipemas.id' => ['Admin Desa', 'admin'],
+            'petugas.infrastruktur@sipemas.id' => ['Petugas Infrastruktur', 'petugas'],
+            'petugas.kebersihan@sipemas.id' => ['Petugas Kebersihan', 'petugas'],
+            'kades@sipemas.id' => ['Kepala Desa', 'kades'],
+        ];
+
+        DB::transaction(function () use ($accounts): void {
+            foreach ($accounts as $email => [$name, $role]) {
+                User::firstOrCreate(['email' => $email], [
+                    'name' => $name,
+                    'role' => $role,
+                    'password' => 'password',
+                ]);
+            }
+        });
     }
 }
