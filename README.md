@@ -42,13 +42,13 @@ Buat akun Super Admin pertama dari terminal proyek.
 php artisan sipemas:buat-super-admin
 ~~~
 
-Untuk mengisi database pengujian lokal dengan lima akun contoh, jalankan perintah berikut dari folder proyek.
+Untuk mengisi database pengujian lokal dengan empat akun contoh, jalankan perintah berikut dari folder proyek.
 
 ~~~powershell
 php artisan db:seed
 ~~~
 
-Seeder membuat akun Super Admin, Admin Desa, Petugas Infrastruktur, Petugas Kebersihan, dan Kepala Desa. Kata sandi awal untuk akun yang baru dibuat adalah `password`. Seeder menggunakan email untuk mengenali akun yang sudah ada dan mempertahankan kata sandinya.
+Seeder membuat akun Super Admin, Admin Desa, Petugas, dan Kepala Desa. Akun Petugas baru memakai email `petugas@sipemas.id` dan kata sandi awal `password`. Jalankan seeder pada database yang dipakai web setelah mengubah email akun contoh. Seeder menggunakan email untuk mengenali akun yang sudah ada dan mempertahankan kata sandinya.
 
 Untuk memberi email ke akun lama, gunakan ID yang ditampilkan di **Kelola Peran** dan masukkan alamat email pemilik akun saat diminta. Pemilik akun kemudian bisa masuk dengan kata sandi sebelumnya.
 
