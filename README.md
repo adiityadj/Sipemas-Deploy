@@ -32,6 +32,8 @@ Semua akun masuk dengan email dan kata sandi. Aplikasi membuka halaman sesuai pe
 - **Kepala Desa** melihat rekap bulanan dan memberi arahan kepada admin serta petugas terkait.
 - **Super Admin** dapat menetapkan semua peran melalui **Kelola Peran → Ubah Role**, misalnya mengubah Warga menjadi Petugas Penanganan. Perubahan peran atau penghapusan akun harus menyisakan satu Super Admin. Pengaduan dan riwayatnya tetap tersimpan saat akun dihapus.
 
+Melalui **Kelola Peran → Buat Akun**, Admin Desa dapat membuat akun Petugas Penanganan dan Kepala Desa. Super Admin dapat membuat ketiga jenis akun perangkat desa, termasuk Admin Desa. Siapkan nama lengkap, email, peran, dan kata sandi untuk akun baru.
+
 Akun **Warga** dapat memilih nama akun di header lalu membuka **Profil Saya** untuk mengubah nama, email, kontak, dan kata sandi. Penggantian email atau kata sandi meminta kata sandi saat ini.
 
 Buat akun Super Admin pertama dari terminal proyek.
@@ -39,6 +41,14 @@ Buat akun Super Admin pertama dari terminal proyek.
 ~~~powershell
 php artisan sipemas:buat-super-admin
 ~~~
+
+Untuk mengisi database pengujian lokal dengan lima akun contoh, jalankan perintah berikut dari folder proyek.
+
+~~~powershell
+php artisan db:seed
+~~~
+
+Seeder membuat akun Super Admin, Admin Desa, Petugas Infrastruktur, Petugas Kebersihan, dan Kepala Desa. Kata sandi awal untuk akun yang baru dibuat adalah `password`. Seeder menggunakan email untuk mengenali akun yang sudah ada dan mempertahankan kata sandinya.
 
 Untuk memberi email ke akun lama, gunakan ID yang ditampilkan di **Kelola Peran** dan masukkan alamat email pemilik akun saat diminta. Pemilik akun kemudian bisa masuk dengan kata sandi sebelumnya.
 

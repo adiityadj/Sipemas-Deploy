@@ -57,6 +57,8 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:admin,super_admin')->prefix('akun')->name('accounts.')
         ->group(function (): void {
             Route::get('/', [AccountRoleController::class, 'index'])->name('index');
+            Route::get('/baru', [AccountRoleController::class, 'create'])->name('create');
+            Route::post('/', [AccountRoleController::class, 'store'])->name('store');
             Route::get('/{account}/peran', [AccountRoleController::class, 'edit'])
                 ->whereNumber('account')->name('edit');
             Route::patch('/{account}', [AccountRoleController::class, 'update'])

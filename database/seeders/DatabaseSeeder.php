@@ -16,8 +16,7 @@ class DatabaseSeeder extends Seeder
         $accounts = [
             'superadmin@sipemas.id' => ['Super Admin', 'super_admin'],
             'admin@sipemas.id' => ['Admin Desa', 'admin'],
-            'petugas.infrastruktur@sipemas.id' => ['Petugas Infrastruktur', 'petugas'],
-            'petugas.kebersihan@sipemas.id' => ['Petugas Kebersihan', 'petugas'],
+            'petugas@sipemas.id' => ['Petugas', 'petugas'],
             'kades@sipemas.id' => ['Kepala Desa', 'kades'],
         ];
 

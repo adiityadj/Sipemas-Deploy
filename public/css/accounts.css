@@ -19,6 +19,11 @@
     min-width: 0;
 }
 
+.account-create-panel {
+    width: 100%;
+    max-width: 44rem;
+}
+
 .accounts-table-panel .staff-table :is(th, td) {
     padding-inline: clamp(.8rem, 2.3vw, 1.6rem);
 }

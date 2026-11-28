@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -69,6 +70,54 @@ class AccountRoleController extends Controller
             'canDeleteOwnAccount' => $isSuperAdmin && $this->hasAnotherSuperAdmin($actor),
             'query' => $query,
         ]);
+    }
+
+    public function create(Request $request): View
+    {
+        return view('accounts.create', [
+            'creatableRoles' => $this->creatableRoles($request->user()),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'role' => ['required', 'string', Rule::in(array_keys(User::ROLES))],
+            'password' => ['required', 'string', 'min:8', 'regex:/\A[^\x00]{1,72}\z/', 'confirmed'],
+        ], [
+            'name.required' => 'Masukkan nama lengkap.',
+            'name.max' => 'Nama lengkap maksimal :max karakter.',
+            'email.required' => 'Masukkan email.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.max' => 'Email maksimal :max karakter.',
+            'role.required' => 'Pilih peran akun.',
+            'role.in' => 'Peran tersebut tidak tersedia.',
+            'password.required' => 'Buat kata sandi.',
+            'password.min' => 'Kata sandi minimal :min karakter.',
+            'password.regex' => 'Kata sandi terlalu panjang atau mengandung karakter yang tidak didukung.',
+            'password.confirmed' => 'Konfirmasi kata sandi belum cocok.',
+        ]);
+
+        $actorId = $request->user()->id;
+        try {
+            DB::transaction(function () use ($actorId, $data): void {
+                $actor = User::query()->lockForUpdate()->find($actorId);
+                abort_unless($actor && isset($this->creatableRoles($actor)[$data['role']]), 403);
+
+                User::create([
+                    'name' => $data['name'],
+                    'email' => strtolower($data['email']),
+                    'role' => $data['role'],
+                    'password' => $data['password'],
+                ]);
+            }, attempts: 3);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => 'Email ini sudah digunakan oleh akun lain.']);
+        }
+
+        return to_route('accounts.index')->with('success', 'Akun '.User::ROLES[$data['role']].' telah dibuat.');
     }
 
     public function edit(Request $request, User $account): View
@@ -201,6 +250,17 @@ class AccountRoleController extends Controller
             'super_admin' => array_keys(User::ROLES),
             default => abort(403),
         };
+    }
+
+    private function creatableRoles(User $actor): array
+    {
+        $roles = match ($actor->role) {
+            'admin' => ['petugas', 'kades'],
+            'super_admin' => ['admin', 'petugas', 'kades'],
+            default => abort(403),
+        };
+
+        return Arr::only(User::ROLES, $roles);
     }
 
     private function hasAnotherSuperAdmin(User $account): bool

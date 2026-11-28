@@ -12,9 +12,12 @@
     <div class="page-shell staff-page">
         @include('staff.partials.notices')
 
-        <header class="accounts-heading">
-            <h1>Kelola Peran</h1>
-            <p>Cari akun untuk meninjau dan mengatur aksesnya.</p>
+        <header class="staff-between">
+            <div class="accounts-heading">
+                <h1>Kelola Peran</h1>
+                <p>Cari akun untuk meninjau dan mengatur aksesnya.</p>
+            </div>
+            <a class="btn btn-primary" href="{{ route('accounts.create') }}"><x-ui-icon name="user" /> Buat Akun</a>
         </header>
 
         <x-kpi-grid :items="$kpis" />
