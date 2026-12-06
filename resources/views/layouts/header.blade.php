@@ -31,6 +31,8 @@
                     @endif
                     @if ($hasStaffDashboard)
                         <a href="{{ route('staff.index') }}" @if (request()->routeIs('staff.*')) aria-current="page" @endif>Dashboard</a>
+                    @elseif ($viewer?->requiresResidencyReview())
+                        <a href="{{ route('residency.show') }}" @if (request()->routeIs('residency.show')) aria-current="page" @endif>Verifikasi Domisili</a>
                     @elseif (!$viewer || $viewer->role === 'warga')
                         @if ($viewer)
                             <a href="{{ route('reports.index') }}" @if (request()->routeIs('reports.index', 'reports.show')) aria-current="page" @endif>Pengaduan Saya</a>
@@ -39,6 +41,7 @@
                     @endif
                     @if ($canManageAccounts)
                         <a href="{{ route('accounts.index') }}" @if (request()->routeIs('accounts.*')) aria-current="page" @endif>Kelola Peran</a>
+                        <a href="{{ route('residency.index') }}" @if (request()->routeIs('residency.index')) aria-current="page" @endif>Verifikasi Warga</a>
                     @endif
                     @if ($viewer?->role === 'super_admin')
                         <a href="{{ route('appearance.edit') }}" @if (request()->routeIs('appearance.*')) aria-current="page" @endif>Tampilan Situs</a>

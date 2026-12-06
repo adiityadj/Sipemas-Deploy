@@ -26,7 +26,7 @@ Buka [SIPEMAS lokal](http://127.0.0.1:8000). Jika proyek ini sudah diinisialisas
 
 Semua akun masuk dengan email dan kata sandi. Aplikasi membuka halaman sesuai peran yang sudah ditetapkan pada akun.
 
-- Setiap akun baru dari halaman **Daftar** mulai sebagai **Warga**. Warga bisa membuat dan melengkapi laporan pada nomor tiket yang sama.
+- Akun Warga dari halaman **Daftar** menunggu pemeriksaan domisili. Melalui **Verifikasi Warga**, Admin Desa atau Super Admin mencocokkan nama dan alamat dengan daftar warga resmi Desa Bojongsoang. Warga bisa mengajukan laporan setelah disetujui.
 - **Admin Desa** mengelola laporan dan menetapkan peran Warga, Petugas Penanganan, serta Kepala Desa melalui **Kelola Peran**.
 - **Petugas Penanganan** menerima tugas, memperbarui progres, dan mengirim foto hasil penanganan. Tugas aktif kembali ke antrean admin apabila peran petugas berubah.
 - **Kepala Desa** melihat rekap bulanan dan memberi arahan kepada admin serta petugas terkait.
@@ -35,6 +35,10 @@ Semua akun masuk dengan email dan kata sandi. Aplikasi membuka halaman sesuai pe
 Melalui **Kelola Peran → Buat Akun**, Admin Desa dapat membuat akun Petugas Penanganan dan Kepala Desa. Super Admin dapat membuat ketiga jenis akun perangkat desa, termasuk Admin Desa. Siapkan nama lengkap, email, peran, dan kata sandi untuk akun baru.
 
 Akun **Warga** dapat memilih nama akun di header lalu membuka **Profil Saya** untuk mengubah nama, email, kontak, dan kata sandi. Penggantian email atau kata sandi meminta kata sandi saat ini.
+
+Pengaduan baru harus memakai pasangan kategori dan subkategori yang tersedia. Saat admin menyetujui laporan, sistem menugaskan satu akun Petugas yang tersedia. Jika petugas belum tersedia atau jumlahnya lebih dari satu, periksa pengaturan peran sebelum menugaskan. Saat diminta revisi, warga bisa memperbarui semua isian pada tiket yang sama, termasuk mengganti atau mempertahankan foto.
+
+Untuk mengirim tautan **Lupa Kata Sandi** ke kotak masuk, atur URL situs yang dapat dibuka pengguna di `APP_URL` dan gunakan layanan email, misalnya `MAIL_MAILER=smtp` dengan konfigurasi SMTP yang sesuai di `.env`. Pada pengembangan lokal, pengaturan `MAIL_MAILER=log` mencatat email ke log aplikasi.
 
 Buat akun Super Admin pertama dari terminal proyek.
 

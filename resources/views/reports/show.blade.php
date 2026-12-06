@@ -20,7 +20,10 @@
             <div class="report-list">
                 <section class="panel report-panel report-summary ticket-selected" aria-labelledby="detail-title" data-motion-reveal>
                     <div class="report-card-meta">
-                        <span class="report-category">{{ \App\Models\Report::CATEGORIES[$report->category] ?? $report->category }}</span>
+                        <span class="report-category">
+                            {{ $report->categoryLabel() }}
+                            @if ($subcategory = $report->subcategoryLabel()) · {{ $subcategory }} @endif
+                        </span>
                         @include('reports.status', ['status' => $report->status])
                     </div>
                     <div class="report-heading">
@@ -61,7 +64,7 @@
                                 <a class="report-evidence" href="{{ route('reports.attachment', $report) }}">
                                     <img src="{{ route('reports.attachment', $report) }}" alt="" width="360" height="216" loading="lazy" decoding="async">
                                     <span class="report-evidence-caption">
-                                        <strong>Bukti awal warga</strong>
+                                        <strong>Foto bukti warga</strong>
                                         <span>Buka foto <x-ui-icon name="arrow" /></span>
                                     </span>
                                 </a>
@@ -93,6 +96,10 @@
                     </div>
 
                     <div class="form-panel-body report-form-body">
+                        @if ($errors->any())
+                            <p class="alert alert-danger" role="alert">Periksa isian yang ditandai sebelum mengirim pengaduan.</p>
+                        @endif
+
                         @if ($revision?->note)
                             <div class="report-callout report-callout--revision">
                                 <div>
@@ -104,13 +111,7 @@
 
                         <form class="report-form" action="{{ route('reports.supplement', $report) }}" method="POST" enctype="multipart/form-data">
                             @csrf
-                            <div class="field">
-                                <label class="field-label" for="location">Perbarui lokasi lebih spesifik *</label>
-                                <input class="input" id="location" name="location" value="{{ old('location', $report->location) }}" maxlength="255" required
-                                    @error('location') aria-invalid="true" aria-describedby="location-error" @enderror>
-                                @error('location') <p class="field-error" id="location-error">{{ $message }}</p> @enderror
-                            </div>
-                            @include('reports.evidence-field', ['label' => 'Perbarui bukti pendukung *'])
+                            @include('reports.form-fields', ['report' => $report])
                             <button type="submit" class="btn btn-primary">Kirim Ulang Pengaduan</button>
                         </form>
                     </div>

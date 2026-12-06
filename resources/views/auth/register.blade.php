@@ -14,7 +14,7 @@
             <div class="auth-aside-copy">
                 <p class="glass-label"><span aria-hidden="true"></span> Pendaftaran Akun Warga</p>
                 <h2>Satu akun untuk semua layanan pengaduan.</h2>
-                <p>Siapkan nomor WhatsApp dan alamat domisili beserta RT/RW untuk melengkapi akun warga.</p>
+                <p>Siapkan nomor WhatsApp dan alamat di Desa Bojongsoang beserta RT/RW. Admin desa mencocokkan nama dan alamat dengan daftar warga resmi.</p>
             </div>
             <p class="auth-aside-note glass-card">Gunakan email yang kamu daftarkan untuk masuk ke SIPEMAS.</p>
         </aside>
@@ -26,6 +26,7 @@
                     <header class="auth-heading form-panel-heading">
                         <p class="auth-heading-label">Pendaftaran Warga</p>
                         <h1>Buat Akun Warga Baru</h1>
+                        <p>Pengaduan dapat diajukan setelah domisili disetujui oleh admin desa.</p>
                     </header>
                     <div class="form-panel-body auth-fields">
                         <div class="field">
@@ -137,7 +138,7 @@
                             >
                         </div>
 
-                        <button class="btn btn-primary" type="submit">Daftar &amp; Masuk ke Portal Warga <span aria-hidden="true">→</span></button>
+                        <button class="btn btn-primary" type="submit">Daftar untuk Verifikasi <span aria-hidden="true">→</span></button>
                     </div>
                 </form>
 

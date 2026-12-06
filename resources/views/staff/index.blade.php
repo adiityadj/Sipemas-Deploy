@@ -102,7 +102,12 @@
                                             @include('staff.partials.entry')
                                         </a>
                                     </td>
-                                    <td>{{ $categories[$entry->category] ?? $entry->category }}</td>
+                                    <td>
+                                        {{ $entry->categoryLabel() }}
+                                        @if ($subcategoryLabel = $entry->subcategoryLabel())
+                                            <br><small class="staff-muted">{{ $subcategoryLabel }}</small>
+                                        @endif
+                                    </td>
                                     <td>@include('staff.partials.status', ['value' => $entry->status])</td>
                                 </tr>
                             @endforeach

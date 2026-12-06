@@ -28,7 +28,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'regex:/\A\+?(?:[ -]?[0-9]){8,15}\z/'],
-            'address' => ['nullable', 'string', 'max:255'],
+            'address' => ['sometimes', $request->user()->residency_status === null ? 'nullable' : 'required', 'string', 'max:255'],
             'current_password' => ['nullable', 'string', self::PASSWORD_FORMAT],
         ], [
             'name.required' => 'Masukkan nama lengkap.',
@@ -37,6 +37,7 @@ class ProfileController extends Controller
             'email.email' => 'Masukkan alamat email yang valid.',
             'email.max' => 'Email maksimal :max karakter.',
             'phone.regex' => 'Masukkan nomor WhatsApp yang terdiri dari 8–15 angka.',
+            'address.required' => 'Masukkan alamat domisili beserta RT dan RW.',
             'address.max' => 'Alamat domisili maksimal :max karakter.',
             'current_password.regex' => 'Periksa kembali kata sandi saat ini.',
         ]);
@@ -48,7 +49,7 @@ class ProfileController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($request, $profile, $data): void {
+            $reviewQueued = DB::transaction(function () use ($request, $profile, $data): bool {
                 $account = User::query()->lockForUpdate()->findOrFail($request->user()->id);
                 abort_unless($account->role === 'warga', 403);
                 if ($account->email !== $profile['email']) {
@@ -61,12 +62,26 @@ class ProfileController extends Controller
                     $account->email_verified_at = null;
                 }
 
-                $account->update($profile);
+                $addressChanged = array_key_exists('address', $profile) && $account->address !== $profile['address'];
+                $reviewQueued = $account->residency_status !== null
+                    && ($account->name !== $profile['name'] || $addressChanged);
+
+                $account->fill($profile);
+                if ($reviewQueued) {
+                    $account->queueResidencyReview();
+                }
+                $account->save();
+
+                return $reviewQueued;
             }, attempts: 3);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'email' => 'Email ini sudah digunakan oleh akun lain.',
             ])->errorBag('profile');
+        }
+
+        if ($reviewQueued) {
+            return to_route('residency.show')->with('success', 'Profil disimpan. Perubahan domisili menunggu pemeriksaan admin.');
         }
 
         return to_route('profile.edit')->with('profile_status', 'Profil telah disimpan.');

@@ -3,8 +3,10 @@
 use App\Http\Controllers\AccountRoleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CitizenReportController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportAttachmentController;
+use App\Http\Controllers\ResidencyController;
 use App\Http\Controllers\SiteAppearanceController;
 use App\Http\Controllers\StaffReportController;
 use App\Models\Report;
@@ -34,12 +36,20 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/daftar', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])
         ->middleware('throttle:10,1,daftar');
+    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:5,1,permintaan-reset')->name('password.email');
+    Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:10,1,reset-kata-sandi')->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
     Route::middleware('role:warga')->group(function (): void {
+        Route::get('/verifikasi-domisili', [ResidencyController::class, 'show'])->name('residency.show');
+        Route::patch('/verifikasi-domisili', [ResidencyController::class, 'resubmit'])->name('residency.resubmit');
         Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
         Route::patch('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
@@ -65,8 +75,14 @@ Route::middleware('auth')->group(function (): void {
                 ->whereNumber('account')->name('update');
         });
 
+    Route::middleware('role:admin,super_admin')->prefix('akun')->group(function (): void {
+        Route::get('/verifikasi-domisili', [ResidencyController::class, 'index'])->name('residency.index');
+        Route::patch('/verifikasi-domisili/{account}', [ResidencyController::class, 'review'])
+            ->whereNumber('account')->name('residency.review');
+    });
+
     Route::prefix('pengaduan')->name('reports.')->group(function (): void {
-        Route::middleware('role:warga')->group(function (): void {
+        Route::middleware(['role:warga', 'residency.verified'])->group(function (): void {
             Route::get('/', [CitizenReportController::class, 'index'])->name('index');
             Route::get('/baru', [CitizenReportController::class, 'create'])->name('create');
             Route::post('/', [CitizenReportController::class, 'store'])->name('store');

@@ -34,7 +34,7 @@ class ComplaintWorkflowTest extends TestCase
             'password_confirmation' => 'sandi-uji-acak',
             'role' => 'admin',
         ];
-        $this->post(route('register'), $credentials)->assertRedirect(route('reports.index'));
+        $this->post(route('register'), $credentials)->assertRedirect(route('residency.show'));
         $user = User::query()->sole();
         $this->assertAuthenticatedAs($user);
         $this->assertSame('warga', $user->role);
@@ -54,7 +54,7 @@ class ComplaintWorkflowTest extends TestCase
         $this->post(route('login'), [
             'email' => $credentials['email'],
             'password' => $credentials['password'],
-        ])->assertRedirect(route('reports.index'));
+        ])->assertRedirect(route('residency.show'));
         $this->assertAuthenticatedAs($user);
     }
 
@@ -65,21 +65,31 @@ class ComplaintWorkflowTest extends TestCase
         $otherCitizen = User::factory()->create(['role' => 'warga']);
         $admin = User::factory()->create(['role' => 'admin']);
         $officer = User::factory()->create(['role' => 'petugas']);
-        $otherOfficer = User::factory()->create(['role' => 'petugas']);
         $villageHead = User::factory()->create(['role' => 'kades']);
 
         $this->get(route('reports.create'))->assertRedirect(route('login'));
         $this->actingAs($citizen)->get(route('reports.create'))->assertOk();
-        $this->post(route('reports.store'), [])->assertSessionHasErrors(['title', 'attachment']);
+        $this->post(route('reports.store'), [])->assertSessionHasErrors(['title', 'subcategory', 'attachment']);
+        $this->post(route('reports.store'), [
+            'title' => 'Kategori tidak cocok',
+            'category' => 'infrastruktur',
+            'subcategory' => 'lampu_jalan_mati',
+            'description' => 'Uraian pengujian subkategori.',
+            'location' => 'Gang Pengujian RT 01 / RW 01',
+            'attachment' => UploadedFile::fake()->image('bukti.jpg'),
+        ])->assertInvalid('subcategory');
+        $this->assertDatabaseCount('reports', 0);
         $this->post(route('reports.store'), [
             'title' => 'Saluran air uji',
             'category' => 'infrastruktur',
+            'subcategory' => 'drainase_tersumbat',
             'description' => 'Uraian pengujian alur pengaduan.',
             'location' => 'Gang Pengujian RT 01 / RW 01',
             'attachment' => UploadedFile::fake()->image('bukti.jpg'),
         ])->assertRedirect(route('reports.index'));
 
         $report = Report::query()->sole();
+        $originalPhoto = $report->attachment_path;
         $otherReport = $report->replicate(['user_id', 'ticket', 'attachment_path']);
         $otherReport->fill([
             'user_id' => $otherCitizen->id,
@@ -97,7 +107,8 @@ class ComplaintWorkflowTest extends TestCase
             ->assertSee('<img src="'.route('reports.attachment', $report).'"', false)
             ->assertDontSee($otherReport->title)
             ->assertDontSee('data-tilt=', false);
-        $this->get(route('reports.show', $report))->assertOk()->assertSee($report->title);
+        $this->get(route('reports.show', $report))->assertOk()
+            ->assertSee($report->title)->assertSee('Drainase Tersumbat');
         $this->get(route('reports.attachment', $report))->assertOk()->assertHeader('content-type', 'image/jpeg');
         $this->actingAs($otherCitizen)->get(route('reports.show', $report))->assertNotFound();
         $this->get(route('reports.attachment', $report))->assertNotFound();
@@ -111,23 +122,37 @@ class ComplaintWorkflowTest extends TestCase
         $this->assertSame('perlu_perbaikan', $report->refresh()->status);
 
         $this->actingAs($citizen)->get(route('reports.show', $report))->assertOk()
-            ->assertSee('Tambahkan patokan lokasi.');
+            ->assertSee('Tambahkan patokan lokasi.')
+            ->assertSee('name="subcategory"', false);
         $this->post(route('reports.supplement', $report), [
+            'title' => 'Kebersihan saluran air uji',
+            'category' => 'lingkungan',
+            'subcategory' => 'kebersihan_saluran_air',
+            'description' => 'Uraian laporan telah direvisi.',
             'location' => 'Gang Pengujian setelah simpang',
             'attachment' => UploadedFile::fake()->image('tambahan.png'),
         ])->assertRedirect(route('reports.show', $report));
         $this->assertSame('menunggu_verifikasi', $report->refresh()->status);
         $this->assertSame('Gang Pengujian setelah simpang', $report->location);
+        $this->assertSame('Kebersihan saluran air uji', $report->title);
+        $this->assertSame('kebersihan_saluran_air', $report->subcategory);
+        $this->assertSame('Uraian laporan telah direvisi.', $report->description);
+        $this->assertNotSame($originalPhoto, $report->attachment_path);
+        $oldEvidence = $report->updates()->where('attachment_path', $originalPhoto)->sole();
+        $this->get(route('reports.updates.attachment', [$report, $oldEvidence]))
+            ->assertOk()->assertHeader('content-type', 'image/jpeg');
 
         $this->actingAs($admin);
         $this->staffAction($report, 'assign', [
-            'category' => 'infrastruktur',
-            'assigned_to' => $officer->id,
+            'category' => 'sosial',
+            'assigned_to' => $admin->id,
             'note' => 'Periksa aliran saluran.',
         ])->assertRedirect(route('staff.show', $report));
         $this->assertSame('ditugaskan', $report->refresh()->status);
         $this->assertSame($officer->id, $report->assigned_to);
+        $this->assertSame('lingkungan', $report->category);
 
+        $otherOfficer = User::factory()->create(['role' => 'petugas']);
         $this->actingAs($otherOfficer)->get(route('staff.show', $report))->assertNotFound();
         $this->get(route('reports.attachment', $report))->assertNotFound();
         $this->actingAs($officer)->get(route('staff.index'))->assertOk()->assertSee($report->ticket);

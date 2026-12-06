@@ -9,7 +9,13 @@
         <h2>{{ $selected->title }}</h2>
     @endif
     <dl class="staff-definitions">
-        <div><dt>Kategori</dt><dd>{{ \App\Models\Report::CATEGORIES[$selected->category] ?? $selected->category }}</dd></div>
+        <div>
+            <dt>Kategori</dt>
+            <dd>{{ $selected->categoryLabel() }}</dd>
+        </div>
+        @if ($subcategoryLabel = $selected->subcategoryLabel())
+            <div><dt>Subkategori</dt><dd>{{ $subcategoryLabel }}</dd></div>
+        @endif
         <div><dt>Pelapor</dt><dd>{{ $selected->user?->name ?? 'Akun dihapus' }}</dd></div>
         <div>
             <dt><x-ui-icon name="pin" /> Lokasi kejadian</dt>

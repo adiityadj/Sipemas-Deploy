@@ -21,38 +21,7 @@
 
                 <form class="report-form" action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    <div class="field">
-                        <label class="field-label" for="title">Judul pengaduan *</label>
-                        <input class="input" id="title" name="title" value="{{ old('title') }}" placeholder="Contoh: Saluran air tersumbat di RW 04" maxlength="150" required
-                            @error('title') aria-invalid="true" aria-describedby="title-error" @enderror>
-                        @error('title') <p class="field-error" id="title-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="report-fields">
-                        <div class="field">
-                            <label class="field-label" for="category">Kategori *</label>
-                            <select class="input" id="category" name="category" required
-                                @error('category') aria-invalid="true" aria-describedby="category-error" @enderror>
-                                <option value="">Pilih kategori</option>
-                                @foreach (\App\Models\Report::CATEGORIES as $value => $label)
-                                    <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                            @error('category') <p class="field-error" id="category-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div class="field">
-                            <label class="field-label" for="location">Lokasi kejadian *</label>
-                            <input class="input" id="location" name="location" value="{{ old('location') }}" placeholder="Alamat, RT/RW, atau patokan" maxlength="255" required
-                                @error('location') aria-invalid="true" aria-describedby="location-error" @enderror>
-                            @error('location') <p class="field-error" id="location-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label class="field-label" for="description">Kronologi kejadian *</label>
-                        <textarea class="input" id="description" name="description" rows="5" maxlength="5000" placeholder="Ceritakan kejadian, waktunya, dan dampaknya." required
-                            @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>{{ old('description') }}</textarea>
-                        @error('description') <p class="field-error" id="description-error">{{ $message }}</p> @enderror
-                    </div>
-                    @include('reports.evidence-field', ['label' => 'Unggah bukti pendukung *'])
+                    @include('reports.form-fields', ['report' => null])
                     <button type="submit" class="btn btn-primary">Kirim Pengaduan <x-ui-icon name="arrow" /></button>
                 </form>
             </div>

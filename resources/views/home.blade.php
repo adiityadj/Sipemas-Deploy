@@ -5,11 +5,12 @@
     @php
         $viewer = auth()->user();
         $staff = $viewer && $viewer->role !== 'warga';
-        $primaryUrl = $staff ? route($viewer->landingRoute()) : route('reports.create');
+        $needsResidencyReview = $viewer?->requiresResidencyReview();
+        $primaryUrl = $staff || $needsResidencyReview ? route($viewer->landingRoute()) : route('reports.create');
         $primaryLabel = match ($viewer?->role) {
             'super_admin' => 'Kelola Peran',
             'admin', 'petugas', 'kades' => 'Buka Dashboard',
-            default => 'Buat Pengaduan',
+            default => $needsResidencyReview ? 'Cek Verifikasi Domisili' : 'Buat Pengaduan',
         };
         $completion = $stats['total'] > 0 ? round(100 * $stats['selesai'] / $stats['total']) : 0;
         $number = fn ($value) => number_format($value, 0, ',', '.');
@@ -34,7 +35,7 @@
                 <p class="hero-intro">Platform pengaduan warga Desa Bojongsoang, Kabupaten Bandung. Laporkan masalah di lingkunganmu dan pantau langsung perkembangannya.</p>
                 <div class="hero-actions">
                     <a class="btn btn-light" href="{{ $primaryUrl }}">
-                        <span class="hero-action-icon" aria-hidden="true">{{ $staff ? '↗' : '+' }}</span> {{ $primaryLabel }}
+                        <span class="hero-action-icon" aria-hidden="true">{{ $staff || $needsResidencyReview ? '↗' : '+' }}</span> {{ $primaryLabel }}
                     </a>
                     <a class="btn btn-glass" href="{{ route('reports.track') }}">
                         <x-ui-icon name="search" /> Lacak Tiket

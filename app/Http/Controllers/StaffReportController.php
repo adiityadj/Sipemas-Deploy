@@ -90,15 +90,7 @@ class StaffReportController extends Controller
         abort_unless($staff->role === $role, 403);
 
         $rules = match ($action) {
-            'assign' => [
-                'category' => ['required', Rule::in(array_keys(Report::CATEGORIES))],
-                'assigned_to' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'petugas')],
-                'note' => ['required', 'string', 'max:3000'],
-            ],
-            'request_changes' => [
-                'category' => ['required', Rule::in(array_keys(Report::CATEGORIES))],
-                'note' => ['required', 'string', 'max:3000'],
-            ],
+            'assign', 'request_changes', 'finish', 'guidance' => ['note' => ['required', 'string', 'max:3000']],
             'progress' => [
                 'progress' => ['required', 'integer', 'between:0,99'],
                 'note' => ['required', 'string', 'max:3000'],
@@ -107,7 +99,6 @@ class StaffReportController extends Controller
                 'note' => ['required', 'string', 'max:3000'],
                 'attachment' => ['required', File::types(['jpg', 'jpeg', 'png', 'webp'])->max('5mb')],
             ],
-            'finish', 'guidance' => ['note' => ['required', 'string', 'max:3000']],
             'accept' => [],
         };
         $data = $request->validate($rules);
@@ -121,13 +112,22 @@ class StaffReportController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($staff, $report, $intent, $action, $from, $to, $data, $attachment) {
-                if ($action === 'assign' && ! User::query()
-                    ->whereKey($data['assigned_to'])->where('role', 'petugas')->lockForUpdate()->first()) {
-                    throw ValidationException::withMessages(['assigned_to' => 'Pilih akun petugas yang masih aktif.']);
+            DB::transaction(function () use ($staff, $report, $intent, $action, $role, $from, $to, $data, $attachment) {
+                $currentStaff = User::query()->lockForUpdate()->find($staff->id);
+                abort_unless($currentStaff?->role === $role, 403);
+
+                $assignedTo = null;
+                if ($action === 'assign') {
+                    $officers = $this->assignmentOfficers()->lockForUpdate()->get(['id']);
+                    $problem = $this->assignmentProblem($officers->count());
+                    if ($problem !== null) {
+                        throw ValidationException::withMessages(['action' => $problem]);
+                    }
+
+                    $assignedTo = $officers->first()->id;
                 }
 
-                $current = $this->visibleReports($staff)->lockForUpdate()->findOrFail($report->id);
+                $current = $this->visibleReports($currentStaff)->lockForUpdate()->findOrFail($report->id);
                 $latestUpdate = (int) $current->updates()->max('id');
 
                 if (($from !== null && $current->status !== $from) || $latestUpdate !== (int) $intent['expected_update']) {
@@ -151,8 +151,7 @@ class StaffReportController extends Controller
                 if ($action !== 'guidance') {
                     $current->fill([
                         'status' => $to,
-                        'category' => $data['category'] ?? $current->category,
-                        'assigned_to' => $data['assigned_to'] ?? $current->assigned_to,
+                        'assigned_to' => $assignedTo ?? $current->assigned_to,
                     ])->touch();
                 }
 
@@ -179,9 +178,10 @@ class StaffReportController extends Controller
     private function listing(Request $request, ?Report $selected = null): View
     {
         $staff = $this->staffUser($request);
+        $categories = Report::CATEGORIES + Report::LEGACY_CATEGORIES;
         $filters = Validator::make($request->query(), [
             'q' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', Rule::in(array_keys(Report::CATEGORIES))],
+            'category' => ['nullable', Rule::in(array_keys($categories))],
             'status' => ['nullable', Rule::in(array_keys(Report::STATUSES))],
             'month' => ['nullable', 'date_format:Y-m'],
         ])->valid();
@@ -230,12 +230,17 @@ class StaffReportController extends Controller
             $selected = $reports->first();
         }
 
+        $officers = $staff->role === 'admin' && $selected?->status === 'menunggu_verifikasi'
+            ? $this->assignmentOfficers()->get(['id', 'name'])
+            : collect();
+        $assignmentProblem = $this->assignmentProblem($officers->count());
+
         return view('staff.index', [
             'staff' => $staff,
             'panelName' => self::ROLES[$staff->role],
             'reports' => $reports,
             'selected' => $selected ? $this->loadReport($selected) : null,
-            'categories' => Report::CATEGORIES,
+            'categories' => $categories,
             'statuses' => Report::STATUSES,
             'search' => $search,
             'category' => $category,
@@ -244,10 +249,23 @@ class StaffReportController extends Controller
             'monthLabel' => $monthStart->locale('id')->translatedFormat('F Y'),
             'kpis' => $kpis,
             'reviews' => $counts->get('menunggu_pemeriksaan', 0),
-            'officers' => $staff->role === 'admin' && $selected
-                ? User::query()->where('role', 'petugas')->orderBy('name')->get(['id', 'name'])
-                : collect(),
+            'assignmentOfficer' => $assignmentProblem === null ? $officers->first() : null,
+            'assignmentProblem' => $assignmentProblem,
         ]);
+    }
+
+    private function assignmentOfficers(): Builder
+    {
+        return User::query()->where('role', 'petugas')->orderBy('id')->limit(2);
+    }
+
+    private function assignmentProblem(int $count): ?string
+    {
+        return match ($count) {
+            0 => 'Buat akun Petugas agar laporan bisa ditugaskan.',
+            1 => null,
+            default => 'Penugasan otomatis tersedia jika hanya ada satu akun dengan peran Petugas.',
+        };
     }
 
     private function staffUser(Request $request): User

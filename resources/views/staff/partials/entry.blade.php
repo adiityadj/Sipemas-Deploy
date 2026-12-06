@@ -12,7 +12,10 @@
         <span class="staff-entry-summary">{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($entry->description), 100) }}</span>
         @if ($showCategory ?? false)
             <small>
-                {{ $categories[$entry->category] ?? $entry->category }}
+                {{ $entry->categoryLabel() }}
+                @if ($subcategoryLabel = $entry->subcategoryLabel())
+                    · {{ $subcategoryLabel }}
+                @endif
                 @if ($staff->role === 'kades' && $entry->officer) · {{ $entry->officer->name }} @endif
             </small>
         @endif

@@ -12,33 +12,19 @@
             <h2>Tindakan Verifikasi Admin</h2>
         </div>
         <div class="form-panel-body staff-stack">
-            <div class="field">
-                <label class="field-label" for="verification-category">Tetapkan Kategori</label>
-                <select class="input" name="category" id="verification-category" required>
-                    @foreach ($categories as $key => $label)
-                        <option value="{{ $key }}" @selected(old('category', $selected->category) === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="field">
-                <label class="field-label" for="verification-officer">Petugas Penanganan</label>
-                <select class="input" name="assigned_to" id="verification-officer">
-                    <option value="">Pilih petugas</option>
-                    @foreach ($officers as $officer)
-                        <option value="{{ $officer->id }}" @selected((string) old('assigned_to', $selected->assigned_to) === (string) $officer->id)>{{ $officer->name }}</option>
-                    @endforeach
-                </select>
-                @if ($officers->isEmpty())
-                    <p class="field-hint">Belum ada akun petugas yang dapat menerima penugasan.</p>
-                @endif
-            </div>
+            @if ($assignmentOfficer)
+                <p class="staff-muted">Setelah laporan diverifikasi, tugas otomatis diberikan kepada <strong>{{ $assignmentOfficer->name }}</strong>.</p>
+            @else
+                <p class="staff-muted">{{ $assignmentProblem }}</p>
+            @endif
             <div class="field">
                 <label class="field-label" for="verification-note">Instruksi Penanganan atau Catatan Perbaikan</label>
-                <textarea class="input" name="note" id="verification-note" rows="4" maxlength="3000" required>{{ old('note') }}</textarea>
+                <textarea class="input" name="note" id="verification-note" rows="4" maxlength="3000" required>{{ is_string(old('note')) ? old('note') : '' }}</textarea>
+                <p class="field-hint">Pilih Minta Perbaikan jika kategori, subkategori, atau rincian pengaduan perlu direvisi oleh pelapor.</p>
             </div>
             <div class="staff-action-buttons">
                 <button class="btn btn-danger" type="submit" name="action" value="request_changes">Minta Perbaikan</button>
-                <button class="btn btn-primary" type="submit" name="action" value="assign" @disabled($officers->isEmpty())>Verifikasi dan Tugaskan</button>
+                <button class="btn btn-primary" type="submit" name="action" value="assign" @disabled($assignmentOfficer === null)>Verifikasi dan Tugaskan</button>
             </div>
         </div>
     </form>

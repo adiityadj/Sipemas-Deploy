@@ -71,7 +71,7 @@ class AuthController extends Controller
         ]);
 
         try {
-            $user = User::create([
+            $user = new User([
                 'name' => $data['name'],
                 'email' => strtolower($data['email']),
                 'phone' => preg_replace('/[ -]/', '', $data['phone']),
@@ -79,6 +79,8 @@ class AuthController extends Controller
                 'password' => $data['password'],
                 'role' => 'warga',
             ]);
+            $user->queueResidencyReview();
+            $user->save();
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'Email ini sudah terdaftar. Silakan masuk.']);
         }
@@ -101,7 +103,7 @@ class AuthController extends Controller
     {
         $request->session()->regenerate();
         $intended = $request->session()->pull('url.intended');
-        if ($user->role === 'warga' && $intended === route('reports.create')) {
+        if ($user->canSubmitReports() && $intended === route('reports.create')) {
             return to_route('reports.create');
         }
 

@@ -22,6 +22,12 @@ class User extends Authenticatable
 
     public const COMMUNITY_ROLES = ['warga', 'petugas', 'kades'];
 
+    public const RESIDENCY_PENDING = 'pending';
+
+    public const RESIDENCY_APPROVED = 'approved';
+
+    public const RESIDENCY_REJECTED = 'rejected';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -61,13 +67,37 @@ class User extends Authenticatable
             'phone' => 'encrypted',
             'address' => 'encrypted',
             'password' => 'hashed',
+            'residency_reviewed_at' => 'datetime',
+            'residency_version' => 'integer',
         ];
+    }
+
+    public function canSubmitReports(): bool
+    {
+        return $this->role === 'warga'
+            && in_array($this->residency_status, [null, self::RESIDENCY_APPROVED], true);
+    }
+
+    public function requiresResidencyReview(): bool
+    {
+        return $this->role === 'warga' && ! $this->canSubmitReports();
+    }
+
+    public function queueResidencyReview(): void
+    {
+        $this->forceFill([
+            'residency_status' => self::RESIDENCY_PENDING,
+            'residency_version' => (int) $this->residency_version + 1,
+            'residency_reviewed_at' => null,
+            'residency_reviewed_by' => null,
+            'residency_note' => null,
+        ]);
     }
 
     public function landingRoute(): string
     {
         return match ($this->role) {
-            'warga' => 'reports.index',
+            'warga' => $this->canSubmitReports() ? 'reports.index' : 'residency.show',
             'admin', 'petugas', 'kades' => 'staff.index',
             'super_admin' => 'accounts.index',
             default => 'home',

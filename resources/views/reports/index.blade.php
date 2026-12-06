@@ -72,7 +72,10 @@
                             <div class="report-card-meta">
                                 <div class="report-meta">
                                     <span class="report-ticket">{{ $report->ticket }}</span>
-                                    <span class="report-category">{{ \App\Models\Report::CATEGORIES[$report->category] ?? $report->category }}</span>
+                                    <span class="report-category">
+                                        {{ $report->categoryLabel() }}
+                                        @if ($subcategory = $report->subcategoryLabel()) · {{ $subcategory }} @endif
+                                    </span>
                                 </div>
                                 @include('reports.status', ['status' => $report->status])
                             </div>

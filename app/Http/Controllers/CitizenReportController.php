@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -55,25 +57,17 @@ class CitizenReportController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'category' => ['required', Rule::in(array_keys(Report::CATEGORIES))],
-            'location' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:5000'],
-            'attachment' => $this->evidenceRules(),
-        ], $this->messages());
-
+        $data = $this->validateReport($request);
         $path = $this->storeEvidence($data['attachment']);
 
         try {
             $report = DB::transaction(function () use ($request, $data, $path): Report {
+                $this->ensureActiveResident($request);
+
                 $report = Report::create([
+                    ...Arr::except($data, 'attachment'),
                     'user_id' => $request->user()->id,
                     'ticket' => 'BJS-'.now()->format('Y').'-'.strtoupper(bin2hex(random_bytes(6))),
-                    'title' => $data['title'],
-                    'category' => $data['category'],
-                    'location' => $data['location'],
-                    'description' => $data['description'],
                     'attachment_path' => $path,
                     'status' => 'menunggu_verifikasi',
                 ]);
@@ -83,10 +77,11 @@ class CitizenReportController extends Controller
                     'status' => $report->status,
                     'kind' => 'submission',
                     'note' => 'Laporan dikirimkan oleh warga.',
+                    'attachment_path' => $path,
                 ]);
 
                 return $report;
-            });
+            }, attempts: 3);
         } catch (Throwable $exception) {
             Storage::disk('local')->delete($path);
 
@@ -125,20 +120,23 @@ class CitizenReportController extends Controller
         $this->authorizeOwner($request, $report);
         abort_unless($report->status === 'perlu_perbaikan', 409, 'Laporan belum memerlukan perbaikan.');
 
-        $data = $request->validate([
-            'location' => ['required', 'string', 'max:255'],
-            'attachment' => $this->evidenceRules(),
-        ], $this->messages());
-
-        $path = $this->storeEvidence($data['attachment']);
+        $data = $this->validateReport($request, photoRequired: ! $report->attachment_path);
+        $path = isset($data['attachment']) ? $this->storeEvidence($data['attachment']) : null;
 
         try {
             DB::transaction(function () use ($request, $report, $data, $path): void {
+                $this->ensureActiveResident($request);
                 $current = Report::query()->lockForUpdate()->findOrFail($report->id);
+                $this->authorizeOwner($request, $current);
                 abort_unless($current->status === 'perlu_perbaikan', 409, 'Laporan sudah diperbarui.');
 
+                if ($path !== null) {
+                    $this->preserveEvidence($current);
+                }
+
                 $current->update([
-                    'location' => $data['location'],
+                    ...Arr::except($data, 'attachment'),
+                    'attachment_path' => $path ?? $current->attachment_path,
                     'status' => 'menunggu_verifikasi',
                 ]);
 
@@ -146,12 +144,14 @@ class CitizenReportController extends Controller
                     'user_id' => $request->user()->id,
                     'status' => $current->status,
                     'kind' => 'supplement',
-                    'note' => 'Warga mengirim ulang laporan dengan lokasi dan bukti pendukung yang diperbarui.',
+                    'note' => 'Warga mengirim ulang laporan setelah melengkapi perbaikan.',
                     'attachment_path' => $path,
                 ]);
-            });
+            }, attempts: 3);
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($path);
+            if ($path !== null) {
+                Storage::disk('local')->delete($path);
+            }
 
             throw $exception;
         }
@@ -180,6 +180,12 @@ class CitizenReportController extends Controller
         abort_unless((int) $report->user_id === (int) $request->user()->id, 404);
     }
 
+    private function ensureActiveResident(Request $request): void
+    {
+        $account = User::query()->lockForUpdate()->find($request->user()->id);
+        abort_unless($account?->canSubmitReports(), 403, 'Verifikasi domisili diperlukan untuk mengirim pengaduan.');
+    }
+
     private function readTicket(Request $request): array
     {
         $input = $request->query('ticket', '');
@@ -192,9 +198,42 @@ class CitizenReportController extends Controller
         return [$ticket, null];
     }
 
-    private function evidenceRules(): array
+    private function validateReport(Request $request, bool $photoRequired = true): array
     {
-        return ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+        $category = $request->input('category');
+        $subcategories = is_string($category) ? (Report::SUBCATEGORIES[$category] ?? []) : [];
+
+        return $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'category' => ['required', 'string', Rule::in(array_keys(Report::CATEGORIES))],
+            'subcategory' => ['required', 'string', Rule::in(array_keys($subcategories))],
+            'location' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:5000'],
+            'attachment' => [$photoRequired ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], $this->messages());
+    }
+
+    private function preserveEvidence(Report $report): void
+    {
+        $previous = $report->attachment_path;
+        if (! $previous || $report->updates()->where('attachment_path', $previous)->exists()) {
+            return;
+        }
+
+        $submission = $report->updates()->where('kind', 'submission')->whereNull('attachment_path')->first();
+        if ($submission) {
+            $submission->update(['attachment_path' => $previous]);
+
+            return;
+        }
+
+        $report->updates()->create([
+            'user_id' => $report->user_id,
+            'status' => $report->status,
+            'kind' => 'previous_evidence',
+            'note' => 'Foto bukti pendukung sebelum revisi.',
+            'attachment_path' => $previous,
+        ]);
     }
 
     private function messages(): array
@@ -204,6 +243,8 @@ class CitizenReportController extends Controller
             'title.max' => 'Judul pengaduan maksimal :max karakter.',
             'category.required' => 'Pilih kategori pengaduan.',
             'category.in' => 'Pilih kategori pengaduan yang tersedia.',
+            'subcategory.required' => 'Pilih subkategori pengaduan.',
+            'subcategory.in' => 'Pilih subkategori yang sesuai dengan kategori pengaduan.',
             'location.required' => 'Lokasi kejadian wajib diisi.',
             'location.max' => 'Lokasi kejadian maksimal :max karakter.',
             'description.required' => 'Deskripsi kronologi wajib diisi.',

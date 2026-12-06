@@ -32,7 +32,7 @@ class ReportAttachmentController extends Controller
         $allowed = match ($user->role) {
             'admin', 'kades' => true,
             'petugas' => (int) $report->assigned_to === $user->id,
-            'warga' => (int) $report->user_id === $user->id,
+            'warga' => $user->canSubmitReports() && (int) $report->user_id === $user->id,
             default => false,
         };
         abort_unless($allowed, 404);

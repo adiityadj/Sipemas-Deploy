@@ -74,6 +74,7 @@
                             @enderror
                         </div>
 
+                        <p class="field-hint"><a href="{{ route('password.request') }}">Lupa kata sandi?</a></p>
                         <button class="btn btn-primary" type="submit">Masuk <span aria-hidden="true">→</span></button>
                     </div>
                 </form>
