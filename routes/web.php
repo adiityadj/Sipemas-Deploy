@@ -3,7 +3,6 @@
 use App\Http\Controllers\AccountRoleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CitizenReportController;
-use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportAttachmentController;
 use App\Http\Controllers\ResidencyController;
@@ -36,12 +35,6 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/daftar', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])
         ->middleware('throttle:10,1,daftar');
-    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'requestForm'])->name('password.request');
-    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'sendLink'])
-        ->middleware('throttle:5,1,permintaan-reset')->name('password.email');
-    Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
-    Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'update'])
-        ->middleware('throttle:10,1,reset-kata-sandi')->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {

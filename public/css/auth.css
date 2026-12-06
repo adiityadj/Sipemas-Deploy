@@ -19,8 +19,3 @@
     display: grid;
     gap: 1rem;
 }
-
-.account-recovery {
-    max-width: 34rem;
-    margin-inline: auto;
-}

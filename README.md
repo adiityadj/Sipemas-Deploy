@@ -38,8 +38,6 @@ Akun **Warga** dapat memilih nama akun di header lalu membuka **Profil Saya** un
 
 Pengaduan baru harus memakai pasangan kategori dan subkategori yang tersedia. Saat admin menyetujui laporan, sistem menugaskan satu akun Petugas yang tersedia. Jika petugas belum tersedia atau jumlahnya lebih dari satu, periksa pengaturan peran sebelum menugaskan. Saat diminta revisi, warga bisa memperbarui semua isian pada tiket yang sama, termasuk mengganti atau mempertahankan foto.
 
-Untuk mengirim tautan **Lupa Kata Sandi** ke kotak masuk, atur URL situs yang dapat dibuka pengguna di `APP_URL` dan gunakan layanan email, misalnya `MAIL_MAILER=smtp` dengan konfigurasi SMTP yang sesuai di `.env`. Pada pengembangan lokal, pengaturan `MAIL_MAILER=log` mencatat email ke log aplikasi.
-
 Buat akun Super Admin pertama dari terminal proyek.
 
 ~~~powershell

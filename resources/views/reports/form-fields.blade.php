@@ -11,7 +11,7 @@
 
 @once
     @push('scripts')
-        <script src="{{ asset('js/report-form.js') }}" defer></script>
+        <script src="{{ asset('js/report-form.js') }}?v=2" defer></script>
     @endpush
 @endonce
 
@@ -37,19 +37,16 @@
     <div class="field">
         <label class="field-label" for="subcategory">Subkategori *</label>
         <select class="input" id="subcategory" name="subcategory" required
-            aria-describedby="subcategory-hint{{ $errors->has('subcategory') ? ' subcategory-error' : '' }}"
-            @error('subcategory') aria-invalid="true" @enderror>
+            @error('subcategory') aria-invalid="true" aria-describedby="subcategory-error" @enderror>
             <option value="">Pilih subkategori</option>
             @foreach ($subcategories as $category => $options)
                 <optgroup label="{{ $categories[$category] }}" data-report-category="{{ $category }}">
                     @foreach ($options as $key => $option)
-                        <option value="{{ $key }}" data-example="{{ $option['example'] }}"
-                            @selected($values['subcategory'] === $key && $values['category'] === $category)>{{ $option['label'] }}</option>
+                        <option value="{{ $key }}" @selected($values['subcategory'] === $key && $values['category'] === $category)>{{ $option['label'] }}</option>
                     @endforeach
                 </optgroup>
             @endforeach
         </select>
-        <p class="field-hint" id="subcategory-hint" data-report-example aria-live="polite">Pilih subkategori yang sesuai dengan kategori.</p>
         @error('subcategory') <p class="field-error" id="subcategory-error">{{ $message }}</p> @enderror
     </div>
 </div>

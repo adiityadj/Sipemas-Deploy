@@ -88,6 +88,10 @@
     gap: 1rem;
 }
 
+.report-fields[data-report-taxonomy] {
+    align-items: start;
+}
+
 .report-upload {
     padding: 1rem;
     border: 2px dashed #6ee7b7;

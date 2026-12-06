@@ -20,6 +20,7 @@ class ComplaintWorkflowTest extends TestCase
             ->assertSee('name="email"', false)
             ->assertDontSee('name="nik"', false);
         $this->get(route('login'))->assertOk()
+            ->assertDontSee('Lupa kata sandi?')
             ->assertSee('name="email"', false)
             ->assertSee('name="password"', false)
             ->assertDontSee('name="role"', false)
@@ -68,7 +69,10 @@ class ComplaintWorkflowTest extends TestCase
         $villageHead = User::factory()->create(['role' => 'kades']);
 
         $this->get(route('reports.create'))->assertRedirect(route('login'));
-        $this->actingAs($citizen)->get(route('reports.create'))->assertOk();
+        $this->actingAs($citizen)->get(route('reports.create'))->assertOk()
+            ->assertSee('Lampu Jalan Mati')
+            ->assertDontSee('Lampu penerangan jalan tidak menyala.')
+            ->assertDontSee('id="subcategory-hint"', false);
         $this->post(route('reports.store'), [])->assertSessionHasErrors(['title', 'subcategory', 'attachment']);
         $this->post(route('reports.store'), [
             'title' => 'Kategori tidak cocok',
@@ -123,7 +127,9 @@ class ComplaintWorkflowTest extends TestCase
 
         $this->actingAs($citizen)->get(route('reports.show', $report))->assertOk()
             ->assertSee('Tambahkan patokan lokasi.')
-            ->assertSee('name="subcategory"', false);
+            ->assertSee('name="subcategory"', false)
+            ->assertDontSee('Lampu penerangan jalan tidak menyala.')
+            ->assertDontSee('id="subcategory-hint"', false);
         $this->post(route('reports.supplement', $report), [
             'title' => 'Kebersihan saluran air uji',
             'category' => 'lingkungan',
