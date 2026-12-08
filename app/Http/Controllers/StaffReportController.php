@@ -178,7 +178,9 @@ class StaffReportController extends Controller
     private function listing(Request $request, ?Report $selected = null): View
     {
         $staff = $this->staffUser($request);
-        $categories = Report::CATEGORIES + Report::LEGACY_CATEGORIES;
+        $categories = $staff->role === 'admin'
+            ? Report::CATEGORIES
+            : Report::CATEGORIES + Report::LEGACY_CATEGORIES;
         $filters = Validator::make($request->query(), [
             'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', Rule::in(array_keys($categories))],

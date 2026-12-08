@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -68,7 +69,11 @@ class ProfileController extends Controller
 
                 $account->fill($profile);
                 if ($reviewQueued) {
+                    $photoPath = $account->residency_photo_path;
                     $account->queueResidencyReview();
+                    if ($photoPath) {
+                        DB::afterCommit(fn () => Storage::disk('local')->delete($photoPath));
+                    }
                 }
                 $account->save();
 

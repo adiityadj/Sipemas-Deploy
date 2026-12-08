@@ -16,6 +16,7 @@ class ComplaintWorkflowTest extends TestCase
 
     public function test_citizens_register_and_sign_in_by_email_without_getting_staff_access(): void
     {
+        Storage::fake('local');
         $this->get(route('register'))->assertOk()
             ->assertSee('name="email"', false)
             ->assertDontSee('name="nik"', false);
@@ -35,7 +36,8 @@ class ComplaintWorkflowTest extends TestCase
             'password_confirmation' => 'sandi-uji-acak',
             'role' => 'admin',
         ];
-        $this->post(route('register'), $credentials)->assertRedirect(route('residency.show'));
+        $this->post(route('register'), [...$credentials, 'ktp_photo' => UploadedFile::fake()->image('ktp.jpg')])
+            ->assertRedirect(route('residency.show'));
         $user = User::query()->sole();
         $this->assertAuthenticatedAs($user);
         $this->assertSame('warga', $user->role);
@@ -45,8 +47,12 @@ class ComplaintWorkflowTest extends TestCase
         $this->post(route('logout'))->assertRedirect(route('home'));
         $this->assertGuest();
 
-        $this->post(route('register'), [...$credentials, 'email' => 'warga.uji@example.com'])
-            ->assertSessionHasErrors('email');
+        $this->post(route('register'), [
+            ...$credentials,
+            'email' => 'warga.uji@example.com',
+            'ktp_photo' => UploadedFile::fake()->image('ktp.jpg'),
+        ])->assertSessionHasErrors('email');
+        $this->assertSame([$user->residency_ktp_path], Storage::disk('local')->allFiles('residency-ktp'));
         $this->post(route('login'), [
             'email' => $credentials['email'],
             'password' => 'sandi-keliru',
@@ -207,6 +213,36 @@ class ComplaintWorkflowTest extends TestCase
             ->assertDontSee($report->location)
             ->assertDontSee(route('reports.attachment', $report));
         $this->get(route('reports.attachment', $report))->assertRedirect(route('login'));
+    }
+
+    public function test_admin_categories_exclude_lainnya_without_hiding_old_reports(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $citizen = User::factory()->create(['role' => 'warga']);
+        $oldReport = Report::query()->create([
+            'user_id' => $citizen->id,
+            'ticket' => 'BJS-2026-LEGACY',
+            'title' => 'Pengaduan lama',
+            'category' => 'lainnya',
+            'description' => 'Uraian pengaduan lama.',
+            'location' => 'Gang Pengujian',
+        ]);
+        $currentReport = $oldReport->replicate();
+        $currentReport->fill([
+            'ticket' => 'BJS-2026-CURRENT',
+            'category' => 'infrastruktur',
+            'subcategory' => 'jalan_rusak',
+        ])->save();
+
+        $this->actingAs($admin)->get(route('staff.index', ['category' => 'lainnya']))
+            ->assertOk()
+            ->assertDontSee('value="lainnya"', false)
+            ->assertSee($oldReport->ticket)
+            ->assertSee($currentReport->ticket);
+        $this->get(route('staff.index', ['category' => 'infrastruktur']))
+            ->assertOk()
+            ->assertDontSee($oldReport->ticket)
+            ->assertSee($currentReport->ticket);
     }
 
     private function staffAction(Report $report, string $action, array $fields = [])

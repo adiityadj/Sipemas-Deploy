@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Report;
 use App\Models\ReportUpdate;
 use App\Models\User;
+use App\Support\ReportPhoto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,16 +41,10 @@ class ReportAttachmentController extends Controller
 
     private function photo(?string $path): StreamedResponse
     {
-        $disk = Storage::disk('local');
-        $mime = match (strtolower(pathinfo($path ?? '', PATHINFO_EXTENSION))) {
-            'jpg', 'jpeg' => 'image/jpeg',
-            'png' => 'image/png',
-            'webp' => 'image/webp',
-            default => null,
-        };
-        abort_unless($path && $mime && $disk->exists($path), 404);
+        $mime = ReportPhoto::mimeType($path);
+        abort_unless($mime, 404);
 
-        return $disk->response($path, null, [
+        return Storage::disk('local')->response($path, null, [
             'Content-Type' => $mime,
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',

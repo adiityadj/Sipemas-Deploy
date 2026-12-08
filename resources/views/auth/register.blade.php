@@ -14,19 +14,19 @@
             <div class="auth-aside-copy">
                 <p class="glass-label"><span aria-hidden="true"></span> Pendaftaran Akun Warga</p>
                 <h2>Satu akun untuk semua layanan pengaduan.</h2>
-                <p>Siapkan nomor WhatsApp dan alamat di Desa Bojongsoang beserta RT/RW. Admin desa mencocokkan nama dan alamat dengan daftar warga resmi.</p>
+                <p>Siapkan foto KTP, nomor WhatsApp, dan alamat domisili di Desa Bojongsoang beserta RT/RW.</p>
             </div>
             <p class="auth-aside-note glass-card">Gunakan email yang kamu daftarkan untuk masuk ke SIPEMAS.</p>
         </aside>
 
         <div class="auth-pane">
             <div class="auth-inner">
-                <form class="panel auth-card form-panel" action="{{ route('register') }}" method="post" data-motion-reveal>
+                <form class="panel auth-card form-panel" action="{{ route('register') }}" method="post" enctype="multipart/form-data" data-motion-reveal>
                     @csrf
                     <header class="auth-heading form-panel-heading">
                         <p class="auth-heading-label">Pendaftaran Warga</p>
                         <h1>Buat Akun Warga Baru</h1>
-                        <p>Pengaduan dapat diajukan setelah domisili disetujui oleh admin desa.</p>
+                        <p>Pengaduan dapat diajukan setelah akun disetujui oleh admin desa.</p>
                     </header>
                     <div class="form-panel-body auth-fields">
                         <div class="field">
@@ -102,6 +102,17 @@
                             >{{ old('address') }}</textarea>
                             @error('address')
                                 <p id="address-error" class="field-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="field">
+                            <label class="field-label" for="ktp-photo">Foto KTP (wajib)</label>
+                            <input class="input" id="ktp-photo" name="ktp_photo" type="file"
+                                   accept="image/jpeg,image/png,image/webp" required
+                                   @error('ktp_photo') aria-invalid="true" @enderror
+                                   aria-describedby="ktp-photo-hint{{ $errors->has('ktp_photo') ? ' ktp-photo-error' : '' }}">
+                            <p id="ktp-photo-hint" class="field-hint">Pastikan data pada KTP terbaca. Unggah JPG, PNG, atau WebP maksimal 5 MB untuk diperiksa admin.</p>
+                            @error('ktp_photo')
+                                <p id="ktp-photo-error" class="field-error" role="alert">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="field">

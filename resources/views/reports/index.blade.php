@@ -62,7 +62,7 @@
                     'ticket-selected' => $ticket === $report->ticket,
                 ]) @if ($ticket === $report->ticket) aria-current="true" @endif data-motion-reveal>
                     <div class="report-card-preview">
-                        @if ($report->attachment_path)
+                        @if (\App\Support\ReportPhoto::isAvailable($report->attachment_path))
                             <a class="report-card-media" href="{{ route('reports.attachment', $report) }}"
                                 aria-label="Buka foto bukti untuk tiket {{ $report->ticket }}">
                                 <img src="{{ route('reports.attachment', $report) }}" alt="" width="176" height="144" loading="lazy" decoding="async">

@@ -60,7 +60,7 @@
 
                     @if ($report->attachment_path || ($report->status === 'selesai' && $fieldResult?->attachment_path))
                         <div class="report-fields">
-                            @if ($report->attachment_path)
+                            @if (\App\Support\ReportPhoto::isAvailable($report->attachment_path))
                                 <a class="report-evidence" href="{{ route('reports.attachment', $report) }}">
                                     <img src="{{ route('reports.attachment', $report) }}" alt="" width="360" height="216" loading="lazy" decoding="async">
                                     <span class="report-evidence-caption">
@@ -68,15 +68,21 @@
                                         <span>Buka foto <x-ui-icon name="arrow" /></span>
                                     </span>
                                 </a>
+                            @elseif ($report->attachment_path)
+                                <p class="report-copy">Foto bukti pengaduan tidak tersedia.</p>
                             @endif
                             @if ($report->status === 'selesai' && $fieldResult?->attachment_path)
-                                <a class="report-evidence report-evidence--outcome" href="{{ route('reports.updates.attachment', [$report, $fieldResult]) }}">
-                                    <img src="{{ route('reports.updates.attachment', [$report, $fieldResult]) }}" alt="" width="360" height="216" loading="lazy" decoding="async">
-                                    <span class="report-evidence-caption">
-                                        <strong>Bukti tindak lanjut</strong>
-                                        <span>Buka foto <x-ui-icon name="arrow" /></span>
-                                    </span>
-                                </a>
+                                @if (\App\Support\ReportPhoto::isAvailable($fieldResult->attachment_path))
+                                    <a class="report-evidence report-evidence--outcome" href="{{ route('reports.updates.attachment', [$report, $fieldResult]) }}">
+                                        <img src="{{ route('reports.updates.attachment', [$report, $fieldResult]) }}" alt="" width="360" height="216" loading="lazy" decoding="async">
+                                        <span class="report-evidence-caption">
+                                            <strong>Bukti tindak lanjut</strong>
+                                            <span>Buka foto <x-ui-icon name="arrow" /></span>
+                                        </span>
+                                    </a>
+                                @else
+                                    <p class="report-copy">Foto bukti tindak lanjut tidak tersedia.</p>
+                                @endif
                             @endif
                         </div>
                     @endif

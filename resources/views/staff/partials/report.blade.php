@@ -33,12 +33,11 @@
         <h3>Deskripsi Pengaduan</h3>
         <p class="staff-preserve">{{ $selected->description }}</p>
     </div>
-    @if ($selected->attachment_path)
-        @include('staff.partials.attachment-preview', [
-            'photoUrl' => route('reports.attachment', $selected),
-            'photoLabel' => 'Buka foto bukti pengaduan',
-        ])
-    @endif
+    @include('staff.partials.attachment-preview', [
+        'photoPath' => $selected->attachment_path,
+        'photoUrl' => route('reports.attachment', $selected),
+        'photoLabel' => 'foto bukti pengaduan',
+    ])
     @if ($staff->role === 'kades' || ($staff->role === 'admin' && $selected->status === 'menunggu_verifikasi'))
         @include('staff.partials.history', ['inside' => true])
     @endif

@@ -39,6 +39,8 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/akun/verifikasi-domisili/{account}/bukti', [ResidencyController::class, 'photo'])
+        ->whereNumber('account')->name('residency.photo');
 
     Route::middleware('role:warga')->group(function (): void {
         Route::get('/verifikasi-domisili', [ResidencyController::class, 'show'])->name('residency.show');

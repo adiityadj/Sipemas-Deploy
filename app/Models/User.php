@@ -53,6 +53,8 @@ class User extends Authenticatable
         'nik_hash',
         'phone',
         'address',
+        'residency_photo_path',
+        'residency_ktp_path',
     ];
 
     /**
@@ -83,6 +85,12 @@ class User extends Authenticatable
         return $this->role === 'warga' && ! $this->canSubmitReports();
     }
 
+    public function canResubmitResidency(bool $hasKtpPhoto): bool
+    {
+        return $this->residency_status === self::RESIDENCY_REJECTED
+            || ($this->residency_status === self::RESIDENCY_PENDING && ! $hasKtpPhoto);
+    }
+
     public function queueResidencyReview(): void
     {
         $this->forceFill([
@@ -91,6 +99,7 @@ class User extends Authenticatable
             'residency_reviewed_at' => null,
             'residency_reviewed_by' => null,
             'residency_note' => null,
+            'residency_photo_path' => null,
         ]);
     }
 

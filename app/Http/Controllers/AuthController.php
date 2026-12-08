@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\KtpPhoto;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -53,6 +56,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255'],
             'phone' => ['required', 'string', 'regex:/\A\+?(?:[ -]?[0-9]){8,15}\z/'],
             'address' => ['required', 'string', 'max:255'],
+            'ktp_photo' => KtpPhoto::rules(),
             'password' => ['required', 'string', 'min:8', 'regex:/\A[^\x00]{1,72}\z/', 'confirmed'],
         ], [
             'name.required' => 'Masukkan nama lengkap.',
@@ -68,8 +72,10 @@ class AuthController extends Controller
             'password.min' => 'Kata sandi minimal :min karakter.',
             'password.regex' => 'Kata sandi terlalu panjang atau mengandung karakter yang tidak didukung.',
             'password.confirmed' => 'Konfirmasi kata sandi belum cocok.',
+            ...KtpPhoto::messages(),
         ]);
 
+        $photoPath = KtpPhoto::store($data['ktp_photo']);
         try {
             $user = new User([
                 'name' => $data['name'],
@@ -80,9 +86,14 @@ class AuthController extends Controller
                 'role' => 'warga',
             ]);
             $user->queueResidencyReview();
-            $user->save();
-        } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['email' => 'Email ini sudah terdaftar. Silakan masuk.']);
+            $user->forceFill(['residency_ktp_path' => $photoPath])->save();
+        } catch (Throwable $failure) {
+            Storage::disk('local')->delete($photoPath);
+            if ($failure instanceof UniqueConstraintViolationException) {
+                throw ValidationException::withMessages(['email' => 'Email ini sudah terdaftar. Silakan masuk.']);
+            }
+
+            throw $failure;
         }
 
         Auth::login($user);

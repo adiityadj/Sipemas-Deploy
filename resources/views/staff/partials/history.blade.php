@@ -22,8 +22,10 @@
                     @if ($update->note)
                         <p class="staff-preserve">{{ $update->note }}</p>
                     @endif
-                    @if ($update->attachment_path)
+                    @if (\App\Support\ReportPhoto::isAvailable($update->attachment_path))
                         <a class="staff-inline-link" href="{{ route('reports.updates.attachment', [$selected, $update]) }}">Lihat lampiran</a>
+                    @elseif ($update->attachment_path)
+                        <p class="staff-muted">Lampiran tidak tersedia.</p>
                     @endif
                 </li>
             @endforeach

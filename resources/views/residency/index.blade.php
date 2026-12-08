@@ -15,10 +15,11 @@
 
         <header class="accounts-heading">
             <h1>Verifikasi Domisili Warga</h1>
-            <p>Cocokkan nama dan alamat pemohon dengan daftar resmi warga Desa Bojongsoang sebelum menyetujui domisili.</p>
+            <p>Periksa foto KTP dan cocokkan nama serta alamat pemohon dengan daftar resmi warga Desa Bojongsoang sebelum menyetujui akun.</p>
         </header>
 
         @forelse ($accounts as $account)
+            @php($hasKtpPhoto = $photoAccountIds->contains($account->id))
             <section class="panel form-panel" aria-labelledby="residency-account-{{ $account->id }}" data-motion-reveal>
                 <header class="form-panel-heading">
                     <h2 id="residency-account-{{ $account->id }}">{{ $account->name }}</h2>
@@ -26,10 +27,25 @@
                 </header>
 
                 <div class="form-panel-body stack">
-                    <div>
-                        <strong>Alamat Domisili (RT / RW)</strong>
-                        <p class="staff-preserve">{{ $account->address ?? 'Alamat belum diisi.' }}</p>
-                    </div>
+                    <dl class="account-action-grid account-summary">
+                        <div>
+                            <dt>Alamat Domisili (RT / RW)</dt>
+                            <dd class="staff-preserve">{{ $account->address ?? 'Alamat belum diisi.' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Nomor Telepon</dt>
+                            <dd>{{ $account->phone ?? 'Nomor telepon belum diisi.' }}</dd>
+                        </div>
+                    </dl>
+
+                    @if ($hasKtpPhoto)
+                        <div>
+                            <a class="btn btn-secondary" href="{{ route('residency.photo', $account) }}" target="_blank" rel="noopener"
+                               aria-label="Lihat foto KTP {{ $account->name }} (tab baru)">Lihat Foto KTP</a>
+                        </div>
+                    @else
+                        <p class="alert">Foto KTP tidak tersedia. Minta warga mengunggah foto KTP agar akun bisa disetujui.</p>
+                    @endif
 
                     <div class="account-action-grid">
                         <form class="stack" action="{{ route('residency.review', $account) }}" method="post">
@@ -39,10 +55,10 @@
                             <input type="hidden" name="version" value="{{ $account->residency_version }}">
 
                             <label class="cluster">
-                                <input type="checkbox" name="confirmed_match" value="1" required>
-                                Nama dan alamat cocok dengan daftar warga resmi Desa Bojongsoang.
+                                <input type="checkbox" name="confirmed_match" value="1" required @disabled(! $hasKtpPhoto)>
+                                Foto KTP sudah diperiksa dan data pemohon cocok dengan daftar resmi warga Desa Bojongsoang.
                             </label>
-                            <div><button class="btn btn-primary" type="submit">Setujui Domisili</button></div>
+                            <div><button class="btn btn-primary" type="submit" @disabled(! $hasKtpPhoto)>Setujui Akun</button></div>
                         </form>
 
                         <form class="stack" action="{{ route('residency.review', $account) }}" method="post">

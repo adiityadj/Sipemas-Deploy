@@ -26,7 +26,7 @@ Buka [SIPEMAS lokal](http://127.0.0.1:8000). Jika proyek ini sudah diinisialisas
 
 Semua akun masuk dengan email dan kata sandi. Aplikasi membuka halaman sesuai peran yang sudah ditetapkan pada akun.
 
-- Akun Warga dari halaman **Daftar** menunggu pemeriksaan domisili. Melalui **Verifikasi Warga**, Admin Desa atau Super Admin mencocokkan nama dan alamat dengan daftar warga resmi Desa Bojongsoang. Warga bisa mengajukan laporan setelah disetujui.
+- Warga wajib mengunggah foto KTP di halaman **Daftar**. Melalui **Verifikasi Warga**, Admin Desa atau Super Admin memeriksa data pendaftar dan foto KTP sebelum menyetujui akun atau meminta perbaikan. Warga bisa mengajukan laporan setelah akun disetujui.
 - **Admin Desa** mengelola laporan dan menetapkan peran Warga, Petugas Penanganan, serta Kepala Desa melalui **Kelola Peran**.
 - **Petugas Penanganan** menerima tugas, memperbarui progres, dan mengirim foto hasil penanganan. Tugas aktif kembali ke antrean admin apabila peran petugas berubah.
 - **Kepala Desa** melihat rekap bulanan dan memberi arahan kepada admin serta petugas terkait.

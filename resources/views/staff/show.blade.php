@@ -32,12 +32,11 @@
                         <strong>Ringkasan Penanganan</strong>
                         <p class="staff-preserve">{{ $result->note }}</p>
                     </div>
-                    @if ($result->attachment_path)
-                        @include('staff.partials.attachment-preview', [
-                            'photoUrl' => route('reports.updates.attachment', [$selected, $result]),
-                            'photoLabel' => 'Buka foto bukti tindak lanjut',
-                        ])
-                    @endif
+                    @include('staff.partials.attachment-preview', [
+                        'photoPath' => $result->attachment_path,
+                        'photoUrl' => route('reports.updates.attachment', [$selected, $result]),
+                        'photoLabel' => 'foto bukti tindak lanjut',
+                    ])
                 </section>
             @elseif ($staff->role === 'petugas' && $assignment)
                 <section class="panel staff-panel staff-stack" data-motion-reveal>

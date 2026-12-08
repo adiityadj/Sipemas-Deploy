@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -230,6 +231,10 @@ class AccountRoleController extends Controller
             }
 
             $target->delete();
+            $photos = array_filter([$target->residency_photo_path, $target->residency_ktp_path]);
+            if ($photos !== []) {
+                DB::afterCommit(fn () => Storage::disk('local')->delete($photos));
+            }
         }, attempts: 3);
 
         if ($actorId === $account->id) {

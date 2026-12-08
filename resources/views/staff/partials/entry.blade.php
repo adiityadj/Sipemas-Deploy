@@ -1,6 +1,6 @@
 <span class="staff-entry">
     <span class="staff-entry-photo" aria-hidden="true">
-        @if ($entry->attachment_path)
+        @if (\App\Support\ReportPhoto::isAvailable($entry->attachment_path))
             <img src="{{ route('reports.attachment', $entry) }}" alt="" width="64" height="64" loading="lazy" decoding="async">
         @else
             <x-ui-icon name="photo" />

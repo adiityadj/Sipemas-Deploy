@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AccountDeletionTest extends TestCase
@@ -35,8 +36,17 @@ class AccountDeletionTest extends TestCase
 
     public function test_deleting_users_preserves_reports_and_requeues_active_assignments(): void
     {
+        $disk = Storage::fake('local');
         $superAdmin = User::factory()->create(['role' => 'super_admin']);
-        $citizen = User::factory()->create();
+        $photoPath = 'residency-evidence/bukti.jpg';
+        $ktpPath = 'residency-ktp/ktp.jpg';
+        $disk->put($photoPath, 'bukti');
+        $disk->put($ktpPath, 'foto ktp uji');
+        $citizen = User::factory()->create([
+            'residency_status' => User::RESIDENCY_APPROVED,
+            'residency_photo_path' => $photoPath,
+            'residency_ktp_path' => $ktpPath,
+        ]);
         $officer = User::factory()->create(['role' => 'petugas']);
         $report = Report::create([
             'user_id' => $citizen->id,
@@ -58,6 +68,7 @@ class AccountDeletionTest extends TestCase
         $this->actingAs($superAdmin);
         $this->delete(route('accounts.destroy', $citizen), ['confirm_delete' => '1'])->assertRedirect();
         $this->assertModelMissing($citizen);
+        $disk->assertMissing([$photoPath, $ktpPath]);
         $this->assertNull($report->refresh()->user_id);
         $this->assertNull($submission->refresh()->user_id);
         $this->assertSame('sedang_ditangani', $report->status);

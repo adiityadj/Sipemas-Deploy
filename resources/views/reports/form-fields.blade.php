@@ -6,7 +6,7 @@
     }
     $categories = \App\Models\Report::CATEGORIES;
     $subcategories = \App\Models\Report::SUBCATEGORIES;
-    $existingEvidence = $report?->attachment_path ? route('reports.attachment', $report) : null;
+    $existingEvidence = \App\Support\ReportPhoto::isAvailable($report?->attachment_path) ? route('reports.attachment', $report) : null;
 @endphp
 
 @once

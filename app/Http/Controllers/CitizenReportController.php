@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use App\Models\User;
+use App\Support\ReportPhoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -120,7 +121,7 @@ class CitizenReportController extends Controller
         $this->authorizeOwner($request, $report);
         abort_unless($report->status === 'perlu_perbaikan', 409, 'Laporan belum memerlukan perbaikan.');
 
-        $data = $this->validateReport($request, photoRequired: ! $report->attachment_path);
+        $data = $this->validateReport($request, photoRequired: ! ReportPhoto::isAvailable($report->attachment_path));
         $path = isset($data['attachment']) ? $this->storeEvidence($data['attachment']) : null;
 
         try {
