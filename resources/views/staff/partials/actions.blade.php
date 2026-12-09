@@ -24,7 +24,11 @@
             </div>
             <div class="staff-action-buttons">
                 <button class="btn btn-danger" type="submit" name="action" value="request_changes">Minta Perbaikan</button>
-                <button class="btn btn-primary" type="submit" name="action" value="assign" @disabled($assignmentOfficer === null)>Verifikasi dan Tugaskan</button>
+                <button class="btn staff-assignment-switch" type="submit" name="action" value="assign"
+                        role="switch" aria-checked="false" @disabled($assignmentOfficer === null)>
+                    <span class="staff-assignment-track" aria-hidden="true"></span>
+                    Konfirmasi ke Petugas
+                </button>
             </div>
         </div>
     </form>

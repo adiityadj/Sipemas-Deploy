@@ -294,6 +294,37 @@
 }
 
 .staff-page button:disabled { opacity: .55; cursor: not-allowed; }
+
+.staff-assignment-switch { color: var(--brand-deep); padding-inline: .65rem; text-align: start; }
+.staff-assignment-switch:enabled:hover { background: var(--brand-soft); }
+
+.staff-assignment-track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    width: 2.75rem;
+    height: 1.55rem;
+    padding-inline: .18rem;
+    border: 2px solid var(--brand-dark);
+    border-radius: 999px;
+    color: var(--brand-dark);
+}
+
+.staff-assignment-track::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.staff-assignment-switch[aria-checked="true"]:disabled { opacity: 1; cursor: default; }
+.staff-assignment-switch[aria-checked="true"] .staff-assignment-track {
+    justify-content: flex-end;
+    background: var(--brand-dark);
+    color: white;
+}
+
 .staff-preserve { white-space: pre-wrap; overflow-wrap: anywhere; }
 .staff-note p { margin-top: .3rem; }
 

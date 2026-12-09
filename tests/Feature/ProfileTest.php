@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -16,6 +18,7 @@ class ProfileTest extends TestCase
     {
         $this->get(route('profile.edit'))->assertRedirect(route('login'));
         $this->patch(route('profile.update'), [])->assertRedirect(route('login'));
+        $this->get(route('profile.photo'))->assertRedirect(route('login'));
         $this->patch(route('profile.password'), [])->assertRedirect(route('login'));
     }
 
@@ -44,6 +47,65 @@ class ProfileTest extends TestCase
         $this->assertNotNull($account->email_verified_at);
     }
 
+    public function test_residents_can_upload_replace_and_view_their_own_profile_photo(): void
+    {
+        $disk = Storage::fake('local');
+        $public = Storage::fake('public');
+        $ktp = UploadedFile::fake()->image('ktp.jpg')->store('residency-ktp', 'local');
+        $resident = User::factory()->create([
+            'role' => 'warga',
+            'residency_status' => User::RESIDENCY_APPROVED,
+            'residency_ktp_path' => $ktp,
+        ]);
+        $other = User::factory()->create(['role' => 'warga']);
+        $form = ['name' => $resident->name, 'email' => $resident->email, '_method' => 'PATCH'];
+        $photoUrl = route('profile.photo');
+        $this->actingAs($resident)->get(route('profile.edit'))->assertOk()
+            ->assertSee('name="profile_photo"', false)
+            ->assertDontSee($photoUrl, false);
+        $this->get($photoUrl)->assertNotFound();
+
+        $this->post(route('profile.update'), [
+            ...$form,
+            'profile_photo' => UploadedFile::fake()->create('bukti.pdf'),
+        ])->assertSessionHasErrorsIn('profile', ['profile_photo']);
+        $this->assertNull($resident->fresh()->profile_photo_path);
+
+        $this->post(route('profile.update'), [
+            ...$form,
+            'profile_photo' => UploadedFile::fake()->image('profil.jpg'),
+        ])->assertRedirect(route('profile.edit'));
+        $resident->refresh();
+        $firstPhoto = $resident->profile_photo_path;
+        $disk->assertExists([$firstPhoto, $ktp]);
+        $public->assertMissing($firstPhoto);
+        $this->assertArrayNotHasKey('profile_photo_path', $resident->toArray());
+        $this->assertSame(User::RESIDENCY_APPROVED, $resident->residency_status);
+
+        $this->get(route('profile.edit'))->assertOk()
+            ->assertSee('<img class="profile-avatar" src="'.$photoUrl.'"', false)
+            ->assertSee('<img class="header-avatar" src="'.$photoUrl.'"', false);
+        $this->get($photoUrl)->assertOk()->assertHeader('Content-Type', 'image/jpeg')
+            ->assertStreamedContent($disk->get($firstPhoto));
+        $this->actingAs($other)->get(route('profile.photo', ['account' => $resident->id]))->assertNotFound();
+
+        $this->actingAs($resident)->post(route('profile.update'), [
+            ...$form,
+            'email' => 'ubah-email@example.test',
+            'profile_photo' => UploadedFile::fake()->image('gagal.png'),
+        ])->assertSessionHasErrorsIn('profile', ['current_password']);
+        $this->assertSame([$firstPhoto], $disk->files(User::PROFILE_PHOTO_DIRECTORY));
+
+        $this->post(route('profile.update'), [
+            ...$form,
+            'profile_photo' => UploadedFile::fake()->image('pengganti.png'),
+        ])->assertRedirect(route('profile.edit'));
+        $resident->refresh();
+        $disk->assertMissing($firstPhoto);
+        $disk->assertExists([$resident->profile_photo_path, $ktp]);
+        $this->get($photoUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
     public function test_staff_roles_have_no_profile_access_in_the_header_or_direct_endpoints(): void
     {
         foreach (['petugas', 'admin', 'kades', 'super_admin'] as $role) {
@@ -52,6 +114,7 @@ class ProfileTest extends TestCase
                 ->assertSee('role-chip--'.$role, false)
                 ->assertDontSee(route('profile.edit'), false);
             $this->get(route('profile.edit'))->assertForbidden();
+            $this->get(route('profile.photo'))->assertForbidden();
             $this->patch(route('profile.update'), [
                 'name' => 'Perubahan tidak sah',
                 'email' => $account->email,

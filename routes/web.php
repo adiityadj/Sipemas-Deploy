@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/verifikasi-domisili', [ResidencyController::class, 'resubmit'])->name('residency.resubmit');
         Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('/profil/foto', [ProfileController::class, 'photo'])->name('profile.photo');
         Route::patch('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
     });
 
@@ -89,7 +90,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/{report}/bukti', [ReportAttachmentController::class, 'show'])
             ->whereNumber('report')->name('attachment');
-        Route::get('/{report}/riwayat/{update}/bukti', [ReportAttachmentController::class, 'updatePhoto'])
+        Route::get('/{report}/riwayat/{update}/bukti', [ReportAttachmentController::class, 'showUpdate'])
             ->whereNumber(['report', 'update'])->name('updates.attachment');
     });
 

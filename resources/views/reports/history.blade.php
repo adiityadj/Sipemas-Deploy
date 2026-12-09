@@ -16,7 +16,7 @@
                 @if ($update->progress !== null)
                     <p>Progres penanganan: {{ $update->progress }}%</p>
                 @endif
-                @if (\App\Support\ReportPhoto::isAvailable($update->attachment_path))
+                @if (\App\Support\ReportEvidence::isAvailable($update->attachment_path))
                     <a href="{{ route('reports.updates.attachment', [$report, $update]) }}">Unduh bukti pendukung</a>
                 @elseif ($update->attachment_path)
                     <p>Lampiran tidak tersedia.</p>

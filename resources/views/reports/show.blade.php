@@ -60,7 +60,8 @@
 
                     @if ($report->attachment_path || ($report->status === 'selesai' && $fieldResult?->attachment_path))
                         <div class="report-fields">
-                            @if (\App\Support\ReportPhoto::isAvailable($report->attachment_path))
+                            @php($evidenceMime = \App\Support\ReportEvidence::mimeType($report->attachment_path))
+                            @if ($evidenceMime && str_starts_with($evidenceMime, 'image/'))
                                 <a class="report-evidence" href="{{ route('reports.attachment', $report) }}">
                                     <img src="{{ route('reports.attachment', $report) }}" alt="" width="360" height="216" loading="lazy" decoding="async">
                                     <span class="report-evidence-caption">
@@ -68,11 +69,15 @@
                                         <span>Buka foto <x-ui-icon name="arrow" /></span>
                                     </span>
                                 </a>
+                            @elseif ($evidenceMime)
+                                <a class="report-back" href="{{ route('reports.attachment', $report) }}">
+                                    Unduh bukti kronologi ({{ strtoupper(pathinfo($report->attachment_path, PATHINFO_EXTENSION)) }})
+                                </a>
                             @elseif ($report->attachment_path)
-                                <p class="report-copy">Foto bukti pengaduan tidak tersedia.</p>
+                                <p class="report-copy">Bukti kronologi tidak tersedia.</p>
                             @endif
                             @if ($report->status === 'selesai' && $fieldResult?->attachment_path)
-                                @if (\App\Support\ReportPhoto::isAvailable($fieldResult->attachment_path))
+                                @if (str_starts_with(\App\Support\ReportEvidence::mimeType($fieldResult->attachment_path) ?? '', 'image/'))
                                     <a class="report-evidence report-evidence--outcome" href="{{ route('reports.updates.attachment', [$report, $fieldResult]) }}">
                                         <img src="{{ route('reports.updates.attachment', [$report, $fieldResult]) }}" alt="" width="360" height="216" loading="lazy" decoding="async">
                                         <span class="report-evidence-caption">

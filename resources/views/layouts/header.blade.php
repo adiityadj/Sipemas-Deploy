@@ -54,7 +54,11 @@
                 @auth
                     <details class="header-account" data-header-account>
                         <summary class="header-account-trigger" aria-label="Menu akun {{ $viewer->name }}">
-                            <span class="header-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($viewer->name, 0, 1)) }}</span>
+                            @if ($viewer->hasProfilePhoto())
+                                <img class="header-avatar" src="{{ route('profile.photo') }}" alt="" width="29" height="29">
+                            @else
+                                <span class="header-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($viewer->name, 0, 1)) }}</span>
+                            @endif
                             <span class="header-user" title="{{ $viewer->name }}">{{ $viewer->name }}</span>
                             <span class="header-account-chevron" aria-hidden="true"></span>
                         </summary>

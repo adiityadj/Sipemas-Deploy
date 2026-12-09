@@ -21,9 +21,30 @@
                     <p class="alert alert-success" role="status">{{ session('profile_status') }}</p>
                 @endif
 
-                <form class="stack form-panel-body" action="{{ route('profile.update') }}" method="post">
+                <form class="stack form-panel-body" action="{{ route('profile.update') }}" method="post" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
+
+                    <div class="profile-photo-field">
+                        @if ($account->hasProfilePhoto())
+                            <img class="profile-avatar" src="{{ route('profile.photo') }}" alt="Foto profil {{ $account->name }}" width="80" height="80">
+                        @else
+                            <span class="profile-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($account->name, 0, 1)) }}</span>
+                        @endif
+                        <div class="field">
+                            <label class="field-label" for="profile-photo">Foto Profil</label>
+                            <input class="input" id="profile-photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp"
+                                   @error('profile_photo', 'profile')
+                                       aria-invalid="true" aria-describedby="profile-photo-hint profile-photo-error"
+                                   @else
+                                       aria-describedby="profile-photo-hint"
+                                   @enderror>
+                            <p id="profile-photo-hint" class="field-hint">Pilih foto JPG, PNG, atau WebP maksimal 5 MB, lalu simpan profil.</p>
+                            @error('profile_photo', 'profile')
+                                <p id="profile-photo-error" class="field-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
 
                     <div class="field">
                         <label class="field-label" for="profile-name">Nama Lengkap</label>

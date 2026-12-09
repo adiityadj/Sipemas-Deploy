@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use App\Models\User;
-use App\Support\ReportPhoto;
+use App\Support\ReportEvidence;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
@@ -121,7 +123,7 @@ class CitizenReportController extends Controller
         $this->authorizeOwner($request, $report);
         abort_unless($report->status === 'perlu_perbaikan', 409, 'Laporan belum memerlukan perbaikan.');
 
-        $data = $this->validateReport($request, photoRequired: ! ReportPhoto::isAvailable($report->attachment_path));
+        $data = $this->validateReport($request, evidenceRequired: ! ReportEvidence::isAvailable($report->attachment_path));
         $path = isset($data['attachment']) ? $this->storeEvidence($data['attachment']) : null;
 
         try {
@@ -199,7 +201,7 @@ class CitizenReportController extends Controller
         return [$ticket, null];
     }
 
-    private function validateReport(Request $request, bool $photoRequired = true): array
+    private function validateReport(Request $request, bool $evidenceRequired = true): array
     {
         $category = $request->input('category');
         $subcategories = is_string($category) ? (Report::SUBCATEGORIES[$category] ?? []) : [];
@@ -210,7 +212,17 @@ class CitizenReportController extends Controller
             'subcategory' => ['required', 'string', Rule::in(array_keys($subcategories))],
             'location' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
-            'attachment' => [$photoRequired ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'attachment' => [
+                'bail',
+                $evidenceRequired ? 'required' : 'nullable',
+                'file',
+                'max:5120',
+                static function (string $attribute, UploadedFile $file, Closure $fail): void {
+                    if (! ReportEvidence::acceptsUpload($file)) {
+                        $fail('Gunakan berkas JPG, PNG, WebP, PDF, atau Word (.doc atau .docx).');
+                    }
+                },
+            ],
         ], $this->messages());
     }
 
@@ -232,7 +244,7 @@ class CitizenReportController extends Controller
             'user_id' => $report->user_id,
             'status' => $report->status,
             'kind' => 'previous_evidence',
-            'note' => 'Foto bukti pendukung sebelum revisi.',
+            'note' => 'Bukti kronologi sebelum revisi.',
             'attachment_path' => $previous,
         ]);
     }
@@ -250,20 +262,20 @@ class CitizenReportController extends Controller
             'location.max' => 'Lokasi kejadian maksimal :max karakter.',
             'description.required' => 'Deskripsi kronologi wajib diisi.',
             'description.max' => 'Deskripsi kronologi maksimal :max karakter.',
-            'attachment.required' => 'Unggah foto bukti pendukung.',
-            'attachment.file' => 'Lampiran harus berupa berkas foto.',
-            'attachment.mimes' => 'Gunakan foto berformat JPG, PNG, atau WebP.',
-            'attachment.max' => 'Ukuran foto maksimal 5 MB.',
-            'attachment.uploaded' => 'Foto gagal diunggah. Gunakan ukuran maksimal 5 MB dan coba lagi.',
+            'attachment.required' => 'Unggah bukti kronologi.',
+            'attachment.file' => 'Lampiran harus berupa berkas.',
+            'attachment.max' => 'Ukuran berkas maksimal 5 MB.',
+            'attachment.uploaded' => 'Berkas gagal diunggah. Gunakan ukuran maksimal 5 MB dan coba lagi.',
         ];
     }
 
     private function storeEvidence(UploadedFile $attachment): string
     {
-        $path = $attachment->store('report-evidence', 'local');
+        $extension = strtolower($attachment->getClientOriginalExtension());
+        $path = $attachment->storeAs('report-evidence', Str::random(40).'.'.$extension, 'local');
 
         if ($path === false) {
-            throw new RuntimeException('Bukti pendukung gagal disimpan.');
+            throw new RuntimeException('Bukti kronologi gagal disimpan.');
         }
 
         return $path;

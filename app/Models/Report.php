@@ -38,6 +38,7 @@ class Report extends Model
         ],
         'lingkungan' => [
             'sampah_menumpuk' => ['label' => 'Sampah Menumpuk', 'example' => 'Sampah menumpuk di pinggir jalan atau lingkungan warga.'],
+            'residu_pemilahan_sampah' => ['label' => 'Residu Pemilahan Sampah', 'example' => 'Sisa sampah dari proses pemilahan yang perlu ditangani.'],
             'pembuangan_sampah_liar' => ['label' => 'Pembuangan Sampah Liar', 'example' => 'Pembuangan sampah di lokasi yang tidak semestinya.'],
             'pengangkutan_sampah' => ['label' => 'Pengangkutan Sampah', 'example' => 'Sampah tidak diangkut sesuai jadwal.'],
             'pembakaran_sampah' => ['label' => 'Pembakaran Sampah', 'example' => 'Pembakaran sampah yang mengganggu warga.'],

@@ -6,6 +6,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\FilesystemException;
 
 class User extends Authenticatable
 {
@@ -21,6 +23,8 @@ class User extends Authenticatable
     ];
 
     public const COMMUNITY_ROLES = ['warga', 'petugas', 'kades'];
+
+    public const PROFILE_PHOTO_DIRECTORY = 'profile-photos';
 
     public const RESIDENCY_PENDING = 'pending';
 
@@ -55,6 +59,7 @@ class User extends Authenticatable
         'address',
         'residency_photo_path',
         'residency_ktp_path',
+        'profile_photo_path',
     ];
 
     /**
@@ -78,6 +83,21 @@ class User extends Authenticatable
     {
         return $this->role === 'warga'
             && in_array($this->residency_status, [null, self::RESIDENCY_APPROVED], true);
+    }
+
+    public function hasProfilePhoto(): bool
+    {
+        $path = $this->profile_photo_path;
+        if ($this->role !== 'warga' || ! $path
+            || ! preg_match('#\A'.self::PROFILE_PHOTO_DIRECTORY.'/[a-z0-9_-]+\.(?:jpe?g|png|webp)\z#i', $path)) {
+            return false;
+        }
+
+        try {
+            return Storage::disk('local')->fileExists($path);
+        } catch (FilesystemException) {
+            return false;
+        }
     }
 
     public function requiresResidencyReview(): bool

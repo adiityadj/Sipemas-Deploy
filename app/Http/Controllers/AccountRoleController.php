@@ -231,7 +231,7 @@ class AccountRoleController extends Controller
             }
 
             $target->delete();
-            $photos = array_filter([$target->residency_photo_path, $target->residency_ktp_path]);
+            $photos = array_filter([$target->residency_photo_path, $target->residency_ktp_path, $target->profile_photo_path]);
             if ($photos !== []) {
                 DB::afterCommit(fn () => Storage::disk('local')->delete($photos));
             }

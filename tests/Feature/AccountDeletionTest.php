@@ -40,12 +40,15 @@ class AccountDeletionTest extends TestCase
         $superAdmin = User::factory()->create(['role' => 'super_admin']);
         $photoPath = 'residency-evidence/bukti.jpg';
         $ktpPath = 'residency-ktp/ktp.jpg';
+        $profilePath = 'profile-photos/profil.jpg';
         $disk->put($photoPath, 'bukti');
         $disk->put($ktpPath, 'foto ktp uji');
+        $disk->put($profilePath, 'foto profil uji');
         $citizen = User::factory()->create([
             'residency_status' => User::RESIDENCY_APPROVED,
             'residency_photo_path' => $photoPath,
             'residency_ktp_path' => $ktpPath,
+            'profile_photo_path' => $profilePath,
         ]);
         $officer = User::factory()->create(['role' => 'petugas']);
         $report = Report::create([
@@ -68,7 +71,7 @@ class AccountDeletionTest extends TestCase
         $this->actingAs($superAdmin);
         $this->delete(route('accounts.destroy', $citizen), ['confirm_delete' => '1'])->assertRedirect();
         $this->assertModelMissing($citizen);
-        $disk->assertMissing([$photoPath, $ktpPath]);
+        $disk->assertMissing([$photoPath, $ktpPath, $profilePath]);
         $this->assertNull($report->refresh()->user_id);
         $this->assertNull($submission->refresh()->user_id);
         $this->assertSame('sedang_ditangani', $report->status);

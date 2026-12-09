@@ -77,6 +77,7 @@ class ComplaintWorkflowTest extends TestCase
         $this->get(route('reports.create'))->assertRedirect(route('login'));
         $this->actingAs($citizen)->get(route('reports.create'))->assertOk()
             ->assertSee('Lampu Jalan Mati')
+            ->assertSee('Residu Pemilahan Sampah')
             ->assertDontSee('Lampu penerangan jalan tidak menyala.')
             ->assertDontSee('id="subcategory-hint"', false);
         $this->post(route('reports.store'), [])->assertSessionHasErrors(['title', 'subcategory', 'attachment']);
@@ -124,7 +125,9 @@ class ComplaintWorkflowTest extends TestCase
         $this->get(route('reports.attachment', $report))->assertNotFound();
 
         $this->actingAs($admin)->get(route('staff.index'))->assertOk()->assertSee($report->ticket);
-        $this->get(route('staff.show', $report))->assertOk();
+        $this->get(route('staff.show', $report))->assertOk()
+            ->assertSee('name="action" value="assign"', false)
+            ->assertSee('role="switch" aria-checked="false"', false);
         $this->staffAction($report, 'request_changes', [
             'category' => 'infrastruktur',
             'note' => 'Tambahkan patokan lokasi.',
@@ -137,17 +140,17 @@ class ComplaintWorkflowTest extends TestCase
             ->assertDontSee('Lampu penerangan jalan tidak menyala.')
             ->assertDontSee('id="subcategory-hint"', false);
         $this->post(route('reports.supplement', $report), [
-            'title' => 'Kebersihan saluran air uji',
+            'title' => 'Residu pemilahan sampah uji',
             'category' => 'lingkungan',
-            'subcategory' => 'kebersihan_saluran_air',
+            'subcategory' => 'residu_pemilahan_sampah',
             'description' => 'Uraian laporan telah direvisi.',
             'location' => 'Gang Pengujian setelah simpang',
             'attachment' => UploadedFile::fake()->image('tambahan.png'),
         ])->assertRedirect(route('reports.show', $report));
         $this->assertSame('menunggu_verifikasi', $report->refresh()->status);
         $this->assertSame('Gang Pengujian setelah simpang', $report->location);
-        $this->assertSame('Kebersihan saluran air uji', $report->title);
-        $this->assertSame('kebersihan_saluran_air', $report->subcategory);
+        $this->assertSame('Residu pemilahan sampah uji', $report->title);
+        $this->assertSame('residu_pemilahan_sampah', $report->subcategory);
         $this->assertSame('Uraian laporan telah direvisi.', $report->description);
         $this->assertNotSame($originalPhoto, $report->attachment_path);
         $oldEvidence = $report->updates()->where('attachment_path', $originalPhoto)->sole();
@@ -155,6 +158,10 @@ class ComplaintWorkflowTest extends TestCase
             ->assertOk()->assertHeader('content-type', 'image/jpeg');
 
         $this->actingAs($admin);
+        $this->staffAction($report, 'assign')->assertInvalid('note');
+        $this->get(route('staff.show', $report))->assertOk()
+            ->assertSee('Residu Pemilahan Sampah')
+            ->assertSee('role="switch" aria-checked="false"', false);
         $this->staffAction($report, 'assign', [
             'category' => 'sosial',
             'assigned_to' => $admin->id,
@@ -163,6 +170,8 @@ class ComplaintWorkflowTest extends TestCase
         $this->assertSame('ditugaskan', $report->refresh()->status);
         $this->assertSame($officer->id, $report->assigned_to);
         $this->assertSame('lingkungan', $report->category);
+        $this->get(route('staff.show', $report))->assertOk()
+            ->assertSee('role="switch" aria-checked="true" disabled', false);
 
         $otherOfficer = User::factory()->create(['role' => 'petugas']);
         $this->actingAs($otherOfficer)->get(route('staff.show', $report))->assertNotFound();

@@ -34,9 +34,9 @@ Semua akun masuk dengan email dan kata sandi. Aplikasi membuka halaman sesuai pe
 
 Melalui **Kelola Peran → Buat Akun**, Admin Desa dapat membuat akun Petugas Penanganan dan Kepala Desa. Super Admin dapat membuat ketiga jenis akun perangkat desa, termasuk Admin Desa. Siapkan nama lengkap, email, peran, dan kata sandi untuk akun baru.
 
-Akun **Warga** dapat memilih nama akun di header lalu membuka **Profil Saya** untuk mengubah nama, email, kontak, dan kata sandi. Penggantian email atau kata sandi meminta kata sandi saat ini.
+Akun **Warga** dapat memilih nama akun di header lalu membuka **Profil Saya** untuk memperbarui foto profil, nama, email, kontak, dan kata sandi. Penggantian email atau kata sandi meminta kata sandi saat ini.
 
-Pengaduan baru harus memakai pasangan kategori dan subkategori yang tersedia. Saat admin menyetujui laporan, sistem menugaskan satu akun Petugas yang tersedia. Jika petugas belum tersedia atau jumlahnya lebih dari satu, periksa pengaturan peran sebelum menugaskan. Saat diminta revisi, warga bisa memperbarui semua isian pada tiket yang sama, termasuk mengganti atau mempertahankan foto.
+Pengaduan baru harus memakai pasangan kategori dan subkategori yang tersedia. Bukti kronologi dapat berupa foto JPG, PNG, WebP, PDF, atau dokumen Word (DOC/DOCX). Saat admin menyetujui laporan, sistem menugaskan satu akun Petugas yang tersedia. Jika petugas belum tersedia atau jumlahnya lebih dari satu, periksa pengaturan peran sebelum menugaskan. Saat diminta revisi, warga bisa memperbarui semua isian pada tiket yang sama, termasuk mengganti atau mempertahankan lampiran.
 
 Buat akun Super Admin pertama dari terminal proyek.
 
@@ -58,7 +58,7 @@ Untuk memberi email ke akun lama, gunakan ID yang ditampilkan di **Kelola Peran*
 php artisan sipemas:tetapkan-email ID_AKUN
 ~~~
 
-Halaman **Lacak Tiket** menampilkan nomor tiket, status, dan waktu pembaruan. Detail dan foto tersedia bagi pemilik pengaduan dan perangkat desa yang berwenang. Foto disimpan di dalam direktori privat aplikasi. Pertahankan dan cadangkan kunci aplikasi bersama data karena aplikasi menggunakannya untuk mengenkripsi kontak warga.
+Halaman **Lacak Tiket** menampilkan nomor tiket, status, dan waktu pembaruan. Detail dan lampiran tersedia bagi pemilik pengaduan dan perangkat desa yang berwenang. Lampiran disimpan di dalam direktori privat aplikasi. Pertahankan dan cadangkan kunci aplikasi bersama data karena aplikasi menggunakannya untuk mengenkripsi kontak warga.
 
 ## Logo dan foto beranda
 

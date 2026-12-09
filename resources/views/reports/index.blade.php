@@ -55,6 +55,7 @@
                 @php
                     $revision = $report->updates->firstWhere('kind', 'request_changes');
                     $finalReview = $report->updates->firstWhere('kind', 'finish');
+                    $evidenceMime = \App\Support\ReportEvidence::mimeType($report->attachment_path);
                 @endphp
                 <article @class([
                     'panel report-panel report-card',
@@ -62,7 +63,7 @@
                     'ticket-selected' => $ticket === $report->ticket,
                 ]) @if ($ticket === $report->ticket) aria-current="true" @endif data-motion-reveal>
                     <div class="report-card-preview">
-                        @if (\App\Support\ReportPhoto::isAvailable($report->attachment_path))
+                        @if ($evidenceMime && str_starts_with($evidenceMime, 'image/'))
                             <a class="report-card-media" href="{{ route('reports.attachment', $report) }}"
                                 aria-label="Buka foto bukti untuk tiket {{ $report->ticket }}">
                                 <img src="{{ route('reports.attachment', $report) }}" alt="" width="176" height="144" loading="lazy" decoding="async">
@@ -87,6 +88,9 @@
                                     <x-ui-icon name="calendar" /> {{ $report->created_at->translatedFormat('d M Y, H:i') }} WIB
                                 </time>
                             </div>
+                            @if ($evidenceMime && ! str_starts_with($evidenceMime, 'image/'))
+                                <a class="report-back" href="{{ route('reports.attachment', $report) }}">Unduh bukti kronologi</a>
+                            @endif
                         </div>
                     </div>
 

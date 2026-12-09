@@ -25,6 +25,27 @@
     margin: var(--form-panel-padding) var(--form-panel-padding) 0;
 }
 
+.profile-photo-field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .8rem;
+}
+
+.profile-avatar {
+    display: grid;
+    width: clamp(3.25rem, 14vw, 5rem);
+    aspect-ratio: 1;
+    height: auto;
+    place-items: center;
+    border-radius: 1rem;
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    font-size: 1.5rem;
+    font-weight: 800;
+    object-fit: cover;
+}
+
 @media (max-width: 760px) {
     .profile-grid {
         grid-template-columns: minmax(0, 1fr);

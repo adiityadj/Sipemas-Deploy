@@ -22,8 +22,11 @@
                     @if ($update->note)
                         <p class="staff-preserve">{{ $update->note }}</p>
                     @endif
-                    @if (\App\Support\ReportPhoto::isAvailable($update->attachment_path))
-                        <a class="staff-inline-link" href="{{ route('reports.updates.attachment', [$selected, $update]) }}">Lihat lampiran</a>
+                    @php($mime = \App\Support\ReportEvidence::mimeType($update->attachment_path))
+                    @if ($mime)
+                        <a class="staff-inline-link" href="{{ route('reports.updates.attachment', [$selected, $update]) }}">
+                            {{ str_starts_with($mime, 'image/') ? 'Lihat lampiran' : 'Unduh lampiran' }}
+                        </a>
                     @elseif ($update->attachment_path)
                         <p class="staff-muted">Lampiran tidak tersedia.</p>
                     @endif

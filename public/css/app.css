@@ -236,6 +236,7 @@ textarea.input { resize: vertical; }
     width: 1.8rem;
     height: 1.8rem;
     place-items: center;
+    object-fit: cover;
     border-radius: .54rem;
     background: var(--header-active);
     color: var(--header-active-text);

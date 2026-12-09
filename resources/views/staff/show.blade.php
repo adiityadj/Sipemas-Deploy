@@ -33,9 +33,10 @@
                         <p class="staff-preserve">{{ $result->note }}</p>
                     </div>
                     @include('staff.partials.attachment-preview', [
-                        'photoPath' => $result->attachment_path,
-                        'photoUrl' => route('reports.updates.attachment', [$selected, $result]),
+                        'attachmentPath' => $result->attachment_path,
+                        'attachmentUrl' => route('reports.updates.attachment', [$selected, $result]),
                         'photoLabel' => 'foto bukti tindak lanjut',
+                        'missingLabel' => 'foto bukti tindak lanjut',
                     ])
                 </section>
             @elseif ($staff->role === 'petugas' && $assignment)

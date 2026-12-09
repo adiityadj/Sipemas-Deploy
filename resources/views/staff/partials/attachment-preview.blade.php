@@ -1,10 +1,15 @@
-@if (\App\Support\ReportPhoto::isAvailable($photoPath))
+@php($mime = \App\Support\ReportEvidence::mimeType($attachmentPath))
+@if ($mime && str_starts_with($mime, 'image/'))
     <figure class="staff-proof">
-        <a href="{{ $photoUrl }}">
-            <img src="{{ $photoUrl }}" alt="" loading="lazy" decoding="async">
+        <a href="{{ $attachmentUrl }}">
+            <img src="{{ $attachmentUrl }}" alt="" loading="lazy" decoding="async">
             <span><x-ui-icon name="photo" /> Buka {{ $photoLabel }}</span>
         </a>
     </figure>
+@elseif ($mime)
+    <a class="staff-inline-link" href="{{ $attachmentUrl }}">
+        Unduh bukti kronologi ({{ strtoupper(pathinfo($attachmentPath, PATHINFO_EXTENSION)) }})
+    </a>
 @else
-    <p class="staff-muted">{{ ucfirst($photoLabel) }} tidak tersedia.</p>
+    <p class="staff-muted">{{ ucfirst($missingLabel) }} tidak tersedia.</p>
 @endif

@@ -40,7 +40,7 @@ class ComplaintPhotoTest extends TestCase
         $historyUrl = route('reports.updates.attachment', [$report, $submission]);
 
         $this->actingAs($admin)->get(route('staff.show', $report))->assertOk()
-            ->assertSee('Foto bukti pengaduan tidak tersedia.')
+            ->assertSee('Bukti kronologi tidak tersedia.')
             ->assertSee('Lampiran tidak tersedia.')
             ->assertDontSee($photoUrl)
             ->assertDontSee($historyUrl);
@@ -53,7 +53,7 @@ class ComplaintPhotoTest extends TestCase
         ])->assertRedirect(route('staff.show', $report));
 
         $this->actingAs($citizen)->get(route('reports.show', $report))->assertOk()
-            ->assertSee('Unggah bukti pendukung *')
+            ->assertSee('Unggah bukti kronologi *')
             ->assertDontSee($photoUrl);
         $this->post(route('reports.supplement', $report), $fields)->assertInvalid('attachment');
         $this->post(route('reports.supplement', $report), $fields + [
@@ -63,7 +63,7 @@ class ComplaintPhotoTest extends TestCase
         $disk->assertExists($report->refresh()->attachment_path);
         $this->actingAs($admin)->get(route('staff.show', $report))->assertOk()
             ->assertSee('<img src="'.$photoUrl.'"', false)
-            ->assertDontSee('Foto bukti pengaduan tidak tersedia.');
+            ->assertDontSee('Bukti kronologi tidak tersedia.');
         $this->get($photoUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
     }
 }

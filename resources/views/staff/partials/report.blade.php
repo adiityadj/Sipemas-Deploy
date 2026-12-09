@@ -8,6 +8,14 @@
     @else
         <h2>{{ $selected->title }}</h2>
     @endif
+    @if ($staff->role === 'admin' && in_array($selected->status, ['ditugaskan', 'sedang_ditangani', 'menunggu_pemeriksaan', 'selesai'], true))
+        <div>
+            <button class="btn staff-assignment-switch" type="button" role="switch" aria-checked="true" disabled>
+                <span class="staff-assignment-track" aria-hidden="true"></span>
+                Sudah Dikonfirmasi ke Petugas
+            </button>
+        </div>
+    @endif
     <dl class="staff-definitions">
         <div>
             <dt>Kategori</dt>
@@ -34,9 +42,10 @@
         <p class="staff-preserve">{{ $selected->description }}</p>
     </div>
     @include('staff.partials.attachment-preview', [
-        'photoPath' => $selected->attachment_path,
-        'photoUrl' => route('reports.attachment', $selected),
+        'attachmentPath' => $selected->attachment_path,
+        'attachmentUrl' => route('reports.attachment', $selected),
         'photoLabel' => 'foto bukti pengaduan',
+        'missingLabel' => 'bukti kronologi',
     ])
     @if ($staff->role === 'kades' || ($staff->role === 'admin' && $selected->status === 'menunggu_verifikasi'))
         @include('staff.partials.history', ['inside' => true])

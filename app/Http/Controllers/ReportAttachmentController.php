@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Report;
 use App\Models\ReportUpdate;
 use App\Models\User;
-use App\Support\ReportPhoto;
+use App\Support\ReportEvidence;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,16 +16,16 @@ class ReportAttachmentController extends Controller
     {
         $this->authorizeReport($request->user(), $report);
 
-        return $this->photo($report->attachment_path);
+        return $this->attachment($report->attachment_path);
     }
 
-    public function updatePhoto(Request $request, Report $report, ReportUpdate $update): StreamedResponse
+    public function showUpdate(Request $request, Report $report, ReportUpdate $update): StreamedResponse
     {
         $this->authorizeReport($request->user(), $report);
         abort_unless((int) $update->report_id === $report->id, 404);
         abort_if($request->user()->role === 'warga' && $update->kind === 'guidance', 404);
 
-        return $this->photo($update->attachment_path);
+        return $this->attachment($update->attachment_path);
     }
 
     private function authorizeReport(User $user, Report $report): void
@@ -39,15 +39,22 @@ class ReportAttachmentController extends Controller
         abort_unless($allowed, 404);
     }
 
-    private function photo(?string $path): StreamedResponse
+    private function attachment(?string $path): StreamedResponse
     {
-        $mime = ReportPhoto::mimeType($path);
+        $mime = ReportEvidence::mimeType($path);
         abort_unless($mime, 404);
 
-        return Storage::disk('local')->response($path, null, [
+        $disk = Storage::disk('local');
+        $headers = [
             'Content-Type' => $mime,
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ];
+
+        if (str_starts_with($mime, 'image/')) {
+            return $disk->response($path, null, $headers);
+        }
+
+        return $disk->download($path, 'bukti-kronologi.'.pathinfo($path, PATHINFO_EXTENSION), $headers);
     }
 }
